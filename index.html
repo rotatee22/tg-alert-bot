@@ -1,0 +1,976 @@
+<!DOCTYPE html> 
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Розклад</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:var(--tg-theme-bg-color,#f4f6fb);--tx:var(--tg-theme-text-color,#182235);--hint:var(--tg-theme-hint-color,#748096);--card:var(--tg-theme-secondary-bg-color,#fff);--ac:var(--tg-theme-button-color,#4263eb);--act:var(--tg-theme-button-text-color,#fff);--line:color-mix(in srgb,var(--tx) 10%,transparent);--ok:#158765;--yl:#b77912;--rd:#d74750;--surface:color-mix(in srgb,var(--card) 88%,var(--bg));--shadow:0 10px 28px color-mix(in srgb,var(--tx) 7%,transparent);--radius:20px
+}
+@media(prefers-color-scheme:dark){:root:not([style*="--tg-theme-bg-color"]){--bg:#10141c;--tx:#edf1f8;--hint:#a0aabc;--card:#191f2b;--surface:#202838;--line:rgba(255,255,255,.09);--shadow:0 12px 30px rgba(0,0,0,.22)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:var(--tg-theme-bg-color,#10141c);--tx:var(--tg-theme-text-color,#edf1f8);--hint:var(--tg-theme-hint-color,#a0aabc);--card:var(--tg-theme-secondary-bg-color,#191f2b);--surface:color-mix(in srgb,var(--card) 82%,var(--bg));--line:color-mix(in srgb,var(--tx) 10%,transparent);--shadow:0 12px 30px color-mix(in srgb,var(--tx) 12%,transparent);--ac:var(--tg-theme-button-color,#6686ff);--act:var(--tg-theme-button-text-color,#fff)}
+:root[data-theme="light"]{color-scheme:light;--bg:var(--tg-theme-bg-color,#f4f6fb);--tx:var(--tg-theme-text-color,#182235);--hint:var(--tg-theme-hint-color,#748096);--card:var(--tg-theme-secondary-bg-color,#fff);--surface:color-mix(in srgb,var(--card) 88%,var(--bg));--line:color-mix(in srgb,var(--tx) 10%,transparent);--shadow:0 10px 28px color-mix(in srgb,var(--tx) 7%,transparent);--ac:var(--tg-theme-button-color,#4263eb);--act:var(--tg-theme-button-text-color,#fff)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{min-height:100%;background:var(--bg);scroll-behavior:smooth}
+body{max-width:760px;min-height:100vh;margin:0 auto;background:var(--bg);color:var(--tx);font:16px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(18px,env(safe-area-inset-top,0px)) 18px calc(104px + env(safe-area-inset-bottom,0px));font-variant-numeric:tabular-nums;letter-spacing:-.012em}
+button,input,textarea,select{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.48;cursor:not-allowed}
+h1{font-size:clamp(27px,7vw,34px);line-height:1.08;margin:0;font-weight:780;letter-spacing:-.045em}h2{font-size:19px;line-height:1.2;margin:24px 0 10px;font-weight:720;letter-spacing:-.025em}h3{letter-spacing:-.025em}small,.sm{color:var(--hint);font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center;margin:2px 0 18px;gap:10px}.top small{display:block;margin-top:5px;font-size:14px}.pill{padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13px;font-weight:650;white-space:nowrap;box-shadow:0 2px 8px color-mix(in srgb,var(--tx) 4%,transparent)}
+.ban{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:9px 13px;border-radius:14px;margin-bottom:12px;text-align:left;font-size:14px;font-weight:680;color:#fff;background:var(--ok);box-shadow:var(--shadow)}.ban.yl{background:var(--yl)}.ban.rd{background:var(--rd)}.ban.off{background:var(--surface);color:var(--hint)}.ban span{margin-left:auto;font-weight:550;opacity:.88;font-size:12px}
+.ticker{display:flex;align-items:center;min-height:44px;padding:9px 13px;margin:0 0 12px;border:1px solid color-mix(in srgb,var(--yl) 35%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--yl) 13%,var(--card));color:var(--tx);overflow:hidden}.ticker-window{min-width:0;width:100%;overflow:hidden;white-space:nowrap;contain:layout paint}.ticker-track{display:flex;width:max-content;will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden;-webkit-backface-visibility:hidden;animation:ticker-scroll 18s linear infinite}.ticker-item{display:flex;flex:none;align-items:center;gap:14px;padding-right:64px;white-space:nowrap}.ticker-label{flex:none;color:var(--yl);font-size:11px;font-weight:800;letter-spacing:.06em}.ticker-message{font-size:14px;font-weight:600}.ticker:hover .ticker-track{animation-play-state:paused}@keyframes ticker-scroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}@media(prefers-reduced-motion:reduce){.ticker-window{white-space:normal}.ticker-track{width:auto;animation:none}.ticker-item+.ticker-item{display:none}.ticker-item{flex-wrap:wrap;padding:0;white-space:normal}.ticker-message{white-space:normal}}
+.fatal-screen{max-width:560px;margin:10vh auto 0;padding:24px;border:1px solid var(--line);border-radius:22px;background:var(--card);box-shadow:var(--shadow)}.fatal-mark{display:grid;place-items:center;width:42px;height:42px;margin-bottom:15px;border-radius:14px;background:color-mix(in srgb,var(--rd) 13%,var(--card));color:var(--rd);font-size:23px;font-weight:800}.fatal-screen h1{font-size:25px;margin-bottom:8px}.fatal-screen p{margin:0 0 16px;color:var(--hint)}.fatal-details{display:block;max-height:100px;overflow:auto;margin:0 0 14px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--hint);font:12px/1.45 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.fatal-reload{width:100%;padding:13px 16px;border-radius:14px;background:var(--ac);color:var(--act);font-weight:700}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:10px}.strip button{min-height:62px;padding:8px 3px 9px;border:1px solid var(--line);border-radius:16px;background:var(--card);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;position:relative;transition:transform .16s,background .16s,border-color .16s}.strip button:active{transform:scale(.97)}.strip b{font-size:11px;letter-spacing:.03em;text-transform:uppercase;font-weight:700;color:var(--hint)}.strip span{font-size:18px;font-weight:750}.strip .sel{background:var(--ac);border-color:var(--ac);color:var(--act);box-shadow:0 7px 17px color-mix(in srgb,var(--ac) 28%,transparent)}.strip .sel b{color:inherit;opacity:.78}.strip .tod:not(.sel)::after{content:"";position:absolute;bottom:5px;width:4px;height:4px;border-radius:50%;background:var(--ac)}.strip .sel.tod::after{background:var(--act)}.strip .hol:not(.sel){background:color-mix(in srgb,var(--ok) 10%,var(--card));border-color:color-mix(in srgb,var(--ok) 28%,var(--line))}
+.nav{display:flex;justify-content:space-between;align-items:center;margin:0 0 16px}.nav button{padding:8px 4px;color:var(--ac);font-weight:680;font-size:14px;border-radius:10px}.nav button:active{background:var(--surface)}.hero{border:1px solid var(--line);border-radius:24px;padding:19px;margin:0 0 20px;background:var(--card);box-shadow:var(--shadow)}.hero.live{background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 74%,#8e63e8));color:var(--act);border-color:transparent}.hero.hol{background:linear-gradient(135deg,#168365,#26a77e);color:#fff;border-color:transparent}.hero .k{font-size:13px;font-weight:650;opacity:.82}.hero .t{font-size:27px;font-weight:780;letter-spacing:-.035em;line-height:1.12;margin:5px 0 13px}.bar{height:8px;border-radius:99px;background:color-mix(in srgb,currentColor 20%,transparent);overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:currentColor;transition:width .6s}.m{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-top:8px;opacity:.9}
+.row{display:grid;grid-template-columns:52px 4px minmax(0,1fr) auto;gap:12px;align-items:stretch;padding:12px 10px;margin:0 -10px;text-align:left;width:calc(100% + 20px);border-radius:15px;transition:background .16s}.row:active{background:var(--surface)}.tm{font-size:13px;line-height:1.35;text-align:right;padding-top:1px}.tm span{color:var(--hint);display:block;font-size:11.5px;margin-top:3px}.cl{border-radius:999px;background:var(--c);min-height:40px}.bd{min-width:0}.bd b{display:block;font-size:16px;font-weight:700;line-height:1.3}.bd span{color:var(--hint);font-size:12.5px;display:block;margin-top:3px}.nb{font-size:12px;color:var(--hint);align-self:center}.row.past{opacity:.46}.row.now{background:color-mix(in srgb,var(--ac) 7%,transparent)}.row.now .bd b{color:var(--ac)}.row.cx .bd b{text-decoration:line-through;color:var(--hint)}.row.cx .cl{background:var(--hint)}.tag{color:var(--rd)!important;font-weight:650}
+.box{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:14px 15px;margin-bottom:9px;box-shadow:0 3px 12px color-mix(in srgb,var(--tx) 3%,transparent)}.box b{display:block}.hl{display:flex;justify-content:space-between;align-items:center;gap:8px}.al{border-radius:24px;padding:24px 20px;color:#fff;background:linear-gradient(140deg,#168365,#25a77d);margin-bottom:16px;box-shadow:var(--shadow)}.al.yl{background:linear-gradient(140deg,#b77912,#e0a423)}.al.rd{background:linear-gradient(140deg,#c93448,#ee5c61);animation:pulse 3s ease-in-out infinite}.al.off{background:var(--surface);color:var(--hint)}.al .t{font-size:clamp(28px,8vw,36px);font-weight:790;letter-spacing:-.04em;line-height:1.08;margin:5px 0 8px}.al .k{opacity:.9;font-size:14px}
+@keyframes pulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--rd) 13%,transparent)}}.st{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:8px}.st .box{margin:0}.st b{font-size:25px;letter-spacing:-.04em}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:var(--yl)}.dot.red{background:var(--rd)}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,760px);display:flex;gap:7px;padding:9px 18px calc(9px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 90%,transparent);border-top:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:5}.tabs button{flex:1;min-height:46px;padding:10px 5px;border-radius:14px;font-weight:650;font-size:13px;color:var(--hint);transition:background .16s,color .16s}.tabs .on{background:var(--card);color:var(--ac);box-shadow:0 2px 8px color-mix(in srgb,var(--tx) 7%,transparent)}.tabs .theme-toggle{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:5px;min-width:67px;padding:8px 9px;background:var(--surface);color:var(--tx);font-size:11px}.theme-toggle svg{width:17px;height:17px;flex:none}
+.b2{min-height:40px;padding:9px 13px;border-radius:12px;background:var(--bg);font-weight:650;font-size:13px}.b2.rd{color:var(--rd)}.go{width:100%;min-height:48px;padding:13px 16px;border-radius:15px;background:var(--ac);color:var(--act);font-weight:700;margin-top:9px;box-shadow:0 5px 14px color-mix(in srgb,var(--ac) 20%,transparent);transition:filter .15s,transform .15s}.go:active{filter:brightness(.95);transform:scale(.99)}
+input,textarea,select{width:100%;min-height:45px;padding:11px 13px;border-radius:13px;border:1px solid var(--line);background:var(--card);margin-bottom:9px;min-width:0}textarea{resize:vertical;line-height:1.5}input[type=checkbox]{accent-color:var(--ac)}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}label{font-size:12px;color:var(--hint);display:block;margin-bottom:5px}
+.sheet{position:fixed;inset:0;background:rgba(10,15,25,.46);display:none;align-items:flex-end;z-index:9;backdrop-filter:blur(3px)}.sheet.on{display:flex}.sheet .p{width:min(100%,760px);max-height:min(88vh,900px);overflow:auto;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:22px 18px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(0,0,0,.16);animation:up .22s ease-out}@keyframes up{from{transform:translateY(35px);opacity:.7}}
+.empty{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 18px;text-align:center;color:var(--hint);line-height:1.55}.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:12;max-width:calc(100% - 32px);background:var(--tx);color:var(--bg);padding:10px 17px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:var(--shadow);opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 72%,white);outline-offset:2px}button:focus:not(:focus-visible){outline:none}
+@media(max-width:380px){body{padding-left:13px;padding-right:13px}.strip{gap:5px}.strip button{min-height:57px}.row{grid-template-columns:46px 4px minmax(0,1fr) auto;gap:9px}.tabs{padding-left:12px;padding-right:12px}}
+@media(min-width:600px){body{padding-top:28px}.hero{padding:24px}.row{padding-top:14px;padding-bottom:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+.map-card{overflow:hidden;border:1px solid color-mix(in srgb,var(--tx) 10%,transparent);border-radius:22px;background:var(--card);padding:0;margin:18px 0 22px;box-shadow:var(--shadow)}
+.map-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 17px 7px}
+.map-card-title{display:flex;align-items:center;gap:10px;min-width:0}
+.map-card-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid color-mix(in srgb,var(--ac) 20%,transparent);border-radius:13px;background:color-mix(in srgb,var(--ac) 11%,var(--card));color:var(--ac)}
+.map-card-icon svg{width:20px;height:20px}
+.map-card h2{margin:0;font-size:16px;line-height:1.25;letter-spacing:-.02em}
+.map-card-source{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--hint);font-size:11px;font-weight:650}
+.map-card-source:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 14%,transparent)}
+.map-frame{overflow:hidden;margin:0 8px 8px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.map-card iframe{display:block;width:100%;height:360px;border:0;background:var(--surface)}
+.map-open-link{display:block;margin:0 14px 13px;text-align:center;color:var(--ac);font-size:12px;font-weight:650;text-decoration:none}
+@media(max-width:480px){.map-card{border-radius:20px}.map-card-head{padding:14px 13px 12px}.map-card h2{font-size:15px}.map-card-source{font-size:10px}.map-frame{margin:0 6px 6px;border-radius:14px}.map-card iframe{height:min(58vh,420px);min-height:300px}}
+.admin-fold{margin:0 0 10px;padding:0 15px;border:1px solid var(--line);border-radius:17px;background:var(--card);box-shadow:0 3px 12px color-mix(in srgb,var(--tx) 3%,transparent)}.admin-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;cursor:pointer;list-style:none;font-weight:700;font-size:15px}.admin-fold>summary::-webkit-details-marker{display:none}.admin-fold>summary:after{content:"+";width:27px;height:27px;display:grid;place-items:center;border-radius:50%;background:var(--surface);color:var(--hint);font-size:19px;font-weight:500;transition:transform .18s}.admin-fold[open]>summary:after{transform:rotate(45deg)}.admin-fold .fold-meta{margin-left:auto;color:var(--hint);font-size:12px;font-weight:550;text-align:right}.admin-fold-body{padding:0 0 14px}.admin-fold-body h2{margin-top:8px}.admin-fold-body .box:last-child{margin-bottom:0}
+.date-field{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:45px;padding:10px 13px;margin:0 0 9px;border:1px solid var(--line);border-radius:13px;background:var(--card);text-align:left;font-weight:600}.date-field .date-value.empty{padding:0;border:0;background:none;text-align:left;font-size:15px}.date-field svg{width:19px;height:19px;color:var(--hint);flex:none}.calendar-head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin-bottom:15px;text-align:center}.calendar-head strong{text-transform:capitalize;font-size:18px}.calendar-head button,.calendar-today{min-height:40px;border-radius:12px;background:var(--surface);font-size:20px}.calendar-week,.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.calendar-week{margin-bottom:6px}.calendar-week span{text-align:center;color:var(--hint);font-size:11px;font-weight:650;padding:5px 0}.calendar-grid button{aspect-ratio:1;min-width:0;border-radius:13px;font-size:14px;transition:background .15s,transform .15s}.calendar-grid button:active{transform:scale(.92)}.calendar-grid button.today{box-shadow:inset 0 0 0 1px var(--ac);color:var(--ac);font-weight:750}.calendar-grid button.selected{background:var(--ac);color:var(--act);font-weight:750;box-shadow:0 5px 14px color-mix(in srgb,var(--ac) 26%,transparent)}.calendar-grid button.blank{pointer-events:none}.calendar-today{width:100%;margin-top:13px;background:var(--surface);font-size:14px;font-weight:650}
+.remote-link{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}.remote-link svg{width:19px;height:19px;flex:none}
+.time-field{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:45px;padding:10px 13px;margin:0 0 9px;border:1px solid var(--line);border-radius:13px;background:var(--card);text-align:left;font-weight:650;font-variant-numeric:tabular-nums}.time-field svg{width:19px;height:19px;color:var(--hint);flex:none}.time-picker{display:none;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 9px;padding:10px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}.time-picker.open{display:grid}.time-column{min-width:0}.time-column b{display:block;text-align:center;color:var(--hint);font-size:11px;margin:0 0 5px}.time-options{height:132px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border-radius:10px;background:var(--card)}.time-option{display:block;width:100%;min-height:34px;border-radius:8px;font-size:15px;font-variant-numeric:tabular-nums}.time-option.selected{background:var(--ac);color:var(--act);font-weight:750}.time-done{grid-column:1/-1;width:100%;min-height:38px;border-radius:11px;background:var(--card);font-size:13px;font-weight:700}
+/* Liquid glass surfaces and calm interaction motion */
+.pill,.box,.map-card,.sheet .p{background:color-mix(in srgb,var(--card) 82%,transparent);border:1px solid color-mix(in srgb,var(--tx) 12%,transparent);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+.hero:not(.live):not(.hol){background:color-mix(in srgb,var(--card) 84%,transparent);backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35)}
+.tabs{background:linear-gradient(145deg,color-mix(in srgb,var(--bg) 76%,transparent),color-mix(in srgb,var(--card) 76%,transparent));border-top-color:color-mix(in srgb,var(--tx) 13%,transparent);box-shadow:0 -8px 28px color-mix(in srgb,var(--tx) 6%,transparent)}
+.pill,.box,.hero,.map-card,.ban,.go,.tabs button,.strip button,.b2{transition:transform .22s cubic-bezier(.2,.75,.25,1),box-shadow .24s ease,border-color .22s ease,background-color .22s ease}
+@media(hover:hover){.pill:hover,.box:hover,.map-card:hover{border-color:color-mix(in srgb,var(--ac) 24%,var(--line));box-shadow:0 12px 30px color-mix(in srgb,var(--tx) 10%,transparent)}.go:hover,.b2:hover{transform:translateY(-2px);filter:brightness(1.04)}}
+button:active{transform:scale(.98)}
+.go:active,.strip button:active{transform:scale(.975)}
+@media(prefers-reduced-motion:reduce){button:active,.go:hover,.b2:hover,.pill:hover,.box:hover,.map-card:hover{transform:none!important}}
+.maint-page{max-width:560px;margin:clamp(20px,8vh,72px) auto 0}.maint-status{display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:14px;color:var(--hint);font-size:13px;font-weight:650}.maint-status i{width:8px;height:8px;border-radius:50%;background:#e7aa43;box-shadow:0 0 0 4px color-mix(in srgb,#e7aa43 16%,transparent);animation:maint-status 2.4s ease-in-out infinite}.maint-card{position:relative;overflow:hidden;padding:34px clamp(22px,6vw,42px) 27px;border:1px solid rgba(255,255,255,.1);border-radius:30px;text-align:center;color:#f4f6fa;background:radial-gradient(ellipse at 50% -15%,rgba(86,111,151,.32),transparent 55%),linear-gradient(150deg,#202a39,#151b25 72%);box-shadow:0 22px 56px rgba(10,18,32,.2),inset 0 1px rgba(255,255,255,.08)}.maint-art{position:relative;display:grid;place-items:center;width:112px;height:112px;margin:0 auto 20px;border-radius:50%;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.12),rgba(255,255,255,.025) 65%);border:1px solid rgba(255,255,255,.12)}.maint-art:before,.maint-art:after{content:"";position:absolute;inset:-8px;border:1px solid rgba(231,170,67,.24);border-radius:50%;animation:maint-orbit 8s linear infinite}.maint-art:after{inset:-15px;border-color:rgba(255,255,255,.08);animation-direction:reverse;animation-duration:13s}.maint-art svg{width:48px;height:48px;color:#f0b64e;filter:drop-shadow(0 5px 13px rgba(231,170,67,.28))}.maint-kicker{margin:0 0 9px;color:#f0b64e;font-size:11px;font-weight:760;letter-spacing:.14em;text-transform:uppercase}.maint-card h1{font-size:clamp(27px,7vw,36px);letter-spacing:-.045em;line-height:1.08}.maint-copy{max-width:390px;margin:12px auto 0;color:rgba(235,240,248,.72);font-size:15px;line-height:1.55}.maint-divider{height:1px;margin:23px 0 17px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent)}.maint-retry{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;padding:13px 18px;border-radius:15px;background:#edb64f;color:#20232a;font-weight:750;box-shadow:0 7px 20px rgba(231,170,67,.2);transition:transform .18s,filter .18s,box-shadow .18s}.maint-retry svg{width:18px;height:18px}.maint-retry:active{transform:scale(.98);filter:brightness(.96)}.maint-hint{margin:13px 0 0;color:rgba(235,240,248,.56);font-size:12px;line-height:1.45}.maint-page .map-card{margin-top:24px}.maint-page .map-card h2{font-size:16px}
+@keyframes maint-orbit{to{transform:rotate(360deg)}}@keyframes maint-status{50%{box-shadow:0 0 0 7px color-mix(in srgb,#e7aa43 8%,transparent);opacity:.72}}
+@media(prefers-reduced-motion:reduce){.maint-art:before,.maint-art:after,.maint-status i{animation:none}}
+.lesson-link-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:7px;align-items:center;margin-top:8px}.lesson-link-row input{min-width:0;margin:0}.lesson-link-row .rd{min-width:40px;padding:9px}@media(max-width:420px){.lesson-link-row{grid-template-columns:minmax(0,1fr) 40px}.lesson-link-row .app-choice{grid-column:1/-1}}
+.duty-list{display:grid;gap:9px}.duty-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:11px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 3px 12px color-mix(in srgb,var(--tx) 3%,transparent)}.duty-row.today{border-color:color-mix(in srgb,var(--ac) 55%,var(--line));box-shadow:0 5px 18px color-mix(in srgb,var(--ac) 12%,transparent)}.duty-index{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--surface);font-size:14px;font-weight:750;color:var(--hint)}.duty-row.today .duty-index{background:var(--ac);color:var(--act)}.duty-info b,.duty-info span{display:block}.duty-info b{font-size:14px}.duty-info span{margin-top:3px;color:var(--hint);font-size:13px}.duty-students{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.duty-students i{font-style:normal;padding:4px 8px;border-radius:999px;background:var(--surface);font-size:12px;font-weight:620}.duty-row .b2{white-space:nowrap}@media(max-width:360px){.duty-row{grid-template-columns:34px minmax(0,1fr);gap:8px}.duty-row .b2,.duty-row>.sm{grid-column:2;justify-self:start}.duty-info{min-width:0}}
+.duty-picker{margin:0 0 12px}
+.app-choice{position:relative;min-width:0}.app-choice-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:50px;padding:11px 14px;border:1px solid var(--line);border-radius:15px;background:var(--surface);text-align:left;font-size:14px;font-weight:650;transition:border-color .18s,background .18s,box-shadow .18s}.app-choice-toggle:hover,.app-choice.open .app-choice-toggle{border-color:color-mix(in srgb,var(--ac) 48%,var(--line));background:color-mix(in srgb,var(--ac) 6%,var(--surface));box-shadow:0 4px 14px color-mix(in srgb,var(--ac) 9%,transparent)}.app-choice-toggle:focus-visible{outline:2px solid var(--ac);outline-offset:2px}.app-choice-toggle svg{width:18px;height:18px;flex:none;color:var(--hint);transition:transform .18s}.app-choice.open .app-choice-toggle svg{transform:rotate(180deg)}.app-choice-options[hidden]{display:none}.app-choice-options{display:grid;gap:3px}.app-choice-option{width:100%;min-height:43px;padding:10px 12px;border-radius:12px;text-align:left;font-size:14px}.app-choice-option:hover,.app-choice-option:active{background:var(--surface)}.app-choice-option.selected{background:color-mix(in srgb,var(--ac) 13%,var(--card));color:var(--ac);font-weight:700}.app-choice-option:disabled{opacity:.42;cursor:not-allowed}.lesson-link-row .app-choice{grid-column:1}
+.choice-layer[hidden]{display:none}.choice-layer{position:fixed;inset:0;z-index:30;display:grid;align-items:end;justify-items:center;padding:14px;background:rgba(5,9,18,.58);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.choice-panel{width:min(100%,620px);max-height:calc(100dvh - 30px);display:flex;flex-direction:column;padding:16px;border:1px solid var(--line);border-radius:26px;background:var(--bg);box-shadow:0 24px 70px rgba(0,0,0,.32);animation:up .18s ease-out}.choice-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}.choice-heading{min-width:0;flex:1}.choice-heading small{display:block;margin-bottom:2px;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.choice-heading b{display:block;font-size:18px;line-height:1.25}.choice-close{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid var(--line);border-radius:13px;background:var(--surface);font-size:20px;color:var(--hint)}.choice-search{flex:none;width:100%;min-height:46px;margin:0 0 9px;padding:11px 13px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.choice-options{display:grid;gap:5px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 5px}.choice-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:11px 13px;border:1px solid transparent;border-radius:14px;background:var(--card);text-align:left;font-size:14px}.choice-option:after{content:"";width:18px;height:18px;flex:none;border:1px solid var(--line);border-radius:50%;background:var(--surface)}.choice-option.selected{border-color:color-mix(in srgb,var(--ac) 38%,var(--line));background:color-mix(in srgb,var(--ac) 9%,var(--card));color:var(--ac);font-weight:700}.choice-option.selected:after{border:5px solid var(--ac);background:var(--card)}.choice-option:disabled{opacity:.4}.choice-empty{padding:20px;text-align:center;color:var(--hint);font-size:13px}.choice-done{flex:none;width:100%;min-height:46px;margin-top:10px;border-radius:14px;background:var(--surface);font-weight:700}
+.alerts-page .alert-summary{padding:15px;border:1px solid var(--line);border-radius:22px;background:color-mix(in srgb,var(--card) 70%,transparent);box-shadow:var(--shadow)}.alerts-page .al{margin-bottom:12px}.alerts-page .alert-checked{display:flex;align-items:center;gap:7px;margin:0 3px 12px;font-size:11px}.alerts-page .alert-checked:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 12%,transparent)}.alerts-page .st{gap:9px;margin:0}.alerts-page .st .box{margin:0;border-radius:16px}.alerts-page .st .box b{font-size:22px}.alerts-page .alert-section-title{display:flex;align-items:center;gap:9px;margin:24px 2px 10px;font-size:17px;font-weight:780;letter-spacing:-.03em}.alerts-page .alert-section-title small{margin-left:auto;font-size:11px;font-weight:550;letter-spacing:0}.alerts-page .map-card{margin:0 0 13px}.alerts-page #alert-history-list{display:grid;gap:8px}.alerts-page #alert-history-list .box{margin:0}
+.duty-page .duty-highlight{position:relative;overflow:hidden;margin:0 0 22px;padding:21px;border:1px solid color-mix(in srgb,var(--ac) 25%,var(--line));border-radius:24px;background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--ac) 17%,transparent),transparent 52%),color-mix(in srgb,var(--card) 88%,transparent);box-shadow:var(--shadow)}.duty-highlight-head{display:flex;align-items:center;gap:8px;color:var(--hint);font-size:11px;font-weight:750;letter-spacing:.06em;text-transform:uppercase}.duty-highlight-head i{width:8px;height:8px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 13%,transparent)}.duty-highlight-names{margin:9px 0 8px;font-size:clamp(23px,6vw,30px);font-weight:820;line-height:1.12;letter-spacing:-.05em}.duty-highlight-date{color:var(--hint);font-size:13px}.duty-section-title{display:flex;align-items:center;gap:10px;margin:22px 2px 11px;font-size:19px;font-weight:790;letter-spacing:-.04em}.duty-section-title small{margin-left:auto;font-size:11px;font-weight:550;letter-spacing:0}.duty-list{gap:8px}.duty-row{grid-template-columns:38px minmax(0,1fr) auto;padding:13px;border-radius:19px;box-shadow:none}.duty-row.today{background:color-mix(in srgb,var(--ac) 7%,var(--card))}.duty-row .duty-info b{font-size:13px}.duty-row .duty-students i{border:1px solid var(--line);background:var(--surface)}
+.mode-choice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 10px}.mode-choice button{min-width:0;min-height:58px;padding:8px 6px;border:1px solid var(--line);border-radius:13px;background:var(--surface);font-size:12px;font-weight:700;line-height:1.25}.mode-choice button span{display:block;margin-top:4px;color:var(--hint);font-size:10px;font-weight:500}.mode-choice button.active{border-color:color-mix(in srgb,var(--ac) 65%,var(--line));background:color-mix(in srgb,var(--ac) 12%,var(--card));color:var(--ac)}
+.choice-layer{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}.app-choice-menu{display:none!important}
+/* Campus redesign */
+:root{--radius:22px;--shadow:0 14px 38px color-mix(in srgb,var(--tx) 8%,transparent)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:var(--tg-theme-bg-color,#07090d);--tx:var(--tg-theme-text-color,#f2f4f7);--hint:var(--tg-theme-hint-color,#9ba3b2);--card:var(--tg-theme-secondary-bg-color,#101319);--surface:color-mix(in srgb,var(--card) 82%,var(--bg));--line:color-mix(in srgb,var(--tx) 10%,transparent);--ac:var(--tg-theme-button-color,#9aa8ff);--act:var(--tg-theme-button-text-color,#090b10);--ok:#16836f;--yl:#bb812b;--rd:#dc5665;--shadow:0 16px 42px color-mix(in srgb,var(--tx) 12%,transparent)}
+:root[data-theme="light"]{color-scheme:light;--bg:var(--tg-theme-bg-color,#f3f5fb);--tx:var(--tg-theme-text-color,#1c2540);--hint:var(--tg-theme-hint-color,#77819a);--card:var(--tg-theme-secondary-bg-color,#fff);--surface:color-mix(in srgb,var(--card) 88%,var(--bg));--line:color-mix(in srgb,var(--tx) 10%,transparent);--ac:var(--tg-theme-button-color,#596fe3);--act:var(--tg-theme-button-text-color,#fff);--ok:#137a67;--yl:#a86d13;--rd:#c63850;--shadow:0 14px 34px color-mix(in srgb,var(--tx) 8%,transparent)}
+html{background:var(--bg)}
+body{max-width:780px;padding-left:clamp(15px,4vw,26px);padding-right:clamp(15px,4vw,26px);background:radial-gradient(ellipse at 85% -12%,color-mix(in srgb,var(--ac) 11%,transparent),transparent 36%),var(--bg);letter-spacing:-.018em}
+h1{font-size:clamp(29px,7vw,38px);letter-spacing:-.055em;font-weight:820}
+h2{margin:27px 0 12px;font-size:20px;letter-spacing:-.035em;font-weight:760}
+.top{align-items:flex-end;margin:4px 0 22px}
+.top small{margin-top:7px;color:var(--hint);font-size:13px;font-weight:550;letter-spacing:0}
+.pill{padding:9px 13px;border-color:var(--line);background:color-mix(in srgb,var(--card) 82%,transparent);box-shadow:0 3px 12px color-mix(in srgb,var(--tx) 4%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.strip{gap:9px;margin:0 0 12px}
+.strip button{min-height:67px;border-radius:19px;border-color:var(--line);background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:0 5px 16px color-mix(in srgb,var(--tx) 4%,transparent)}
+.strip b{font-size:10px;letter-spacing:.08em}.strip span{font-size:19px;font-weight:780}
+.strip .sel{background:linear-gradient(145deg,color-mix(in srgb,var(--ac) 88%,#fff),var(--ac));border-color:transparent;color:var(--act);box-shadow:0 9px 22px color-mix(in srgb,var(--ac) 27%,transparent)}
+.nav{margin:0 1px 17px}.nav button{padding:8px 10px;color:var(--hint);font-size:13px}.nav button:nth-child(2){border-radius:99px;background:color-mix(in srgb,var(--ac) 10%,var(--card));color:var(--ac)}
+.hero{position:relative;overflow:hidden;margin:0 0 20px;padding:22px;border-color:var(--line);border-radius:26px;background:linear-gradient(145deg,color-mix(in srgb,var(--card) 95%,var(--ac)),var(--card));box-shadow:var(--shadow)}
+.hero:not(.live):not(.hol):after{content:"";position:absolute;right:-35px;top:-58px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--ac) 14%,transparent),transparent 68%);pointer-events:none}
+.hero.live{background:linear-gradient(135deg,#586fe3,#7c72e8 72%,#a373dd);box-shadow:0 16px 34px color-mix(in srgb,var(--ac) 28%,transparent)}
+.hero.hol{background:linear-gradient(135deg,#137963,#25a681)}
+.hero .k{position:relative;z-index:1;font-size:13px;letter-spacing:.01em}.hero .t{position:relative;z-index:1;margin:7px 0 14px;font-size:clamp(25px,6vw,31px);letter-spacing:-.05em}
+.bar{height:9px}.m{font-size:12px;font-weight:600}
+.row{position:relative;grid-template-columns:50px 4px minmax(0,1fr) auto;gap:13px;width:100%;margin:0 0 7px;padding:13px 12px;border:1px solid transparent;border-radius:19px;background:color-mix(in srgb,var(--card) 94%,transparent);box-shadow:0 5px 17px color-mix(in srgb,var(--tx) 4%,transparent)}
+.tm{align-self:center;color:var(--tx);font-size:12px;font-weight:760}.tm span{font-size:10px;font-weight:550}
+.cl{align-self:stretch;min-height:48px;width:4px;border-radius:99px;box-shadow:0 0 10px color-mix(in srgb,var(--c) 28%,transparent)}
+.bd b{font-size:15px;letter-spacing:-.02em}.bd span{font-size:11.5px;line-height:1.4}.nb{align-self:center}
+.row.now{border-color:color-mix(in srgb,var(--ac) 37%,transparent);background:color-mix(in srgb,var(--ac) 9%,var(--card));box-shadow:0 7px 22px color-mix(in srgb,var(--ac) 10%,transparent)}
+.row.past{opacity:.48}.row.cx{background:color-mix(in srgb,var(--surface) 76%,var(--card))}
+.box,.map-card,.duty-row{border:1px solid var(--line);border-radius:21px;background:color-mix(in srgb,var(--card) 94%,transparent);box-shadow:0 7px 22px color-mix(in srgb,var(--tx) 4%,transparent)}
+.box{padding:16px;margin-bottom:10px}.box b{font-size:14px;letter-spacing:-.018em}.box .sm{line-height:1.5}
+.al{position:relative;overflow:hidden;padding:23px;border-radius:27px;background:linear-gradient(140deg,#16836f,#28aa84);box-shadow:0 16px 34px rgba(14,122,99,.2)}
+.al:after{content:"";position:absolute;right:-45px;top:-65px;width:210px;height:210px;border:1px solid rgba(255,255,255,.16);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 46px rgba(255,255,255,.025)}
+.al.yl{background:linear-gradient(140deg,#b77719,#e4a72c)}.al.rd{background:linear-gradient(140deg,#bc344f,#ee6170)}.al.off{background:var(--surface);color:var(--hint);box-shadow:none}
+.al .k,.al .t{position:relative;z-index:1}.al .k{font-size:13px;font-weight:650}.al .t{font-size:clamp(29px,8vw,40px);letter-spacing:-.055em}
+.st{gap:10px}.st .box{min-height:92px;padding:15px}.st b{display:block;margin-top:6px;font-size:28px;letter-spacing:-.055em}
+.dot{width:8px;height:8px;vertical-align:1px}
+.map-card{overflow:hidden;margin:18px 0 22px;padding:0;border-radius:24px}
+.map-card-head{padding:15px 16px 12px}.map-card-icon{border-radius:14px}.map-frame{margin:0 8px 8px;border-radius:17px}
+.tabs{gap:5px;width:min(100%,780px);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));border:1px solid color-mix(in srgb,var(--line) 85%,transparent);border-bottom:0;border-radius:23px 23px 0 0;background:color-mix(in srgb,var(--bg) 84%,transparent);box-shadow:0 -12px 35px color-mix(in srgb,var(--tx) 8%,transparent);backdrop-filter:blur(22px) saturate(1.35);-webkit-backdrop-filter:blur(22px) saturate(1.35)}
+.tabs button{min-height:48px;border-radius:16px;font-size:12px;font-weight:700}.tabs .on{background:color-mix(in srgb,var(--ac) 13%,var(--card));color:var(--ac);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 12%,transparent)}
+.tabs .theme-toggle{min-width:70px;border:1px solid var(--line);border-radius:15px;background:var(--surface);font-size:10px}
+.go{min-height:50px;border-radius:16px;box-shadow:0 8px 20px color-mix(in srgb,var(--ac) 20%,transparent);font-weight:760}
+.b2{min-height:42px;border:1px solid var(--line);border-radius:13px;background:var(--surface);font-weight:700}
+input,textarea,select{min-height:48px;border-radius:14px;border-color:var(--line);background:color-mix(in srgb,var(--card) 94%,transparent)}
+label{margin:0 0 7px;font-size:11px;font-weight:700;letter-spacing:.045em;text-transform:uppercase}
+.empty{border:1px dashed color-mix(in srgb,var(--hint) 32%,var(--line));border-radius:22px;background:color-mix(in srgb,var(--card) 75%,transparent)}
+.admin-fold{overflow:hidden;margin:0 0 11px;padding:0 15px;border-color:var(--line);border-radius:20px;background:color-mix(in srgb,var(--card) 94%,transparent);box-shadow:0 6px 18px color-mix(in srgb,var(--tx) 4%,transparent)}
+.admin-fold>summary{min-height:58px;font-size:14px;letter-spacing:-.01em}.admin-fold>summary:after{border-radius:10px;background:var(--surface);font-size:18px}.admin-fold-body{padding-bottom:15px}
+.admin-fold-body h2{margin:19px 0 10px;font-size:16px}.admin-fold-body h2:first-child{margin-top:12px}
+.admin-overview{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 22px;padding:22px 24px;border:1px solid var(--line);border-radius:23px;background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--ac) 13%,transparent),transparent 50%),color-mix(in srgb,var(--card) 88%,transparent);box-shadow:0 12px 28px color-mix(in srgb,var(--tx) 4%,transparent)}
+.admin-overview small{display:block;margin-bottom:6px;color:var(--hint);font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.admin-overview h2{margin:0;font-size:21px;letter-spacing:-.04em}.admin-overview p{margin:5px 0 0;color:var(--hint);font-size:12px;line-height:1.5}
+.admin-live{display:flex;align-items:center;gap:8px;flex:none;padding:9px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:11px;font-weight:750}.admin-live i{width:8px;height:8px;border-radius:50%;background:#32b67a;box-shadow:0 0 0 4px color-mix(in srgb,#32b67a 14%,transparent)}.admin-live.maintenance i{background:#e0a423;box-shadow:0 0 0 4px color-mix(in srgb,#e0a423 15%,transparent)}.admin-live.stopped i{background:var(--rd);box-shadow:0 0 0 4px color-mix(in srgb,var(--rd) 15%,transparent)}
+.admin-section-title{display:flex;align-items:center;gap:10px;margin:21px 2px 9px;color:var(--hint);font-size:10px;font-weight:800;letter-spacing:.11em;text-transform:uppercase}.admin-section-title:after{height:1px;flex:1;background:var(--line);content:""}
+.admin-group{margin:0 0 16px;padding:2px 12px 8px;border:1px solid var(--line);border-radius:22px;background:color-mix(in srgb,var(--surface) 38%,transparent)}.admin-group>.admin-section-title{margin-top:14px}.admin-group .admin-fold{background:color-mix(in srgb,var(--card) 88%,transparent)}.admin-group .admin-fold[open]{background:color-mix(in srgb,var(--card) 100%,transparent)}
+.admin-fold{margin-bottom:8px;padding:0 17px;border-radius:17px;box-shadow:none;transition:border-color .18s,background .18s}.admin-fold[open]{border-color:color-mix(in srgb,var(--ac) 24%,var(--line));background:color-mix(in srgb,var(--card) 98%,transparent)}
+.admin-fold>summary{min-height:57px}.admin-fold>summary:after{width:25px;height:25px;border-radius:9px}.admin-fold .fold-meta{font-size:11px}.admin-fold-body{padding-bottom:17px}
+.admin-fold-body>.box{border-radius:15px}.admin-fold-body .st{gap:8px}.admin-fold-body .st .box{min-height:78px}
+@media(max-width:560px){.admin-overview{align-items:flex-start;flex-direction:column;padding:19px}.admin-live{align-self:flex-start}.admin-fold{padding-right:13px;padding-left:13px}.admin-fold .fold-meta{max-width:48%;line-height:1.4}}
+.duty-row{padding:13px;border-radius:20px}.duty-row.today{border-color:color-mix(in srgb,var(--ac) 58%,var(--line));background:color-mix(in srgb,var(--ac) 5%,var(--card));box-shadow:0 8px 24px color-mix(in srgb,var(--ac) 10%,transparent)}
+.duty-index{border-radius:13px}.duty-students i{border:1px solid var(--line);background:var(--surface);font-weight:650}
+.app-choice-toggle{min-height:48px;border-radius:14px;background:var(--card)}.app-choice-menu{border-radius:16px}.app-choice-option{padding:11px;border-radius:12px}
+.mode-choice{gap:8px}.mode-choice button{min-height:66px;border-radius:15px;background:var(--card)}
+.date-field{min-height:48px;border-radius:14px;background:var(--card)}
+.calendar-grid button{border-radius:13px}.calendar-grid button.selected{background:var(--ac);color:var(--act)}
+.sheet{background:rgba(7,11,23,.58);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.sheet .p{border-radius:28px 28px 0 0;background:var(--bg);box-shadow:0 -18px 48px rgba(0,0,0,.22)}
+.toast{border:1px solid color-mix(in srgb,var(--bg) 15%,transparent);backdrop-filter:blur(12px)}
+.maint-page{max-width:590px}.maint-card{border-radius:30px}.maint-page .map-card{margin-top:20px}
+@media(hover:hover){.row:hover{border-color:var(--line);background:color-mix(in srgb,var(--ac) 5%,var(--card))}.strip button:hover{transform:translateY(-2px)}.tabs button:hover{color:var(--tx)}}
+@keyframes tabEnter{from{opacity:0;transform:translateY(9px) scale(.995)}to{opacity:1;transform:translateY(0) scale(1)}}#app.tab-enter{animation:tabEnter .24s cubic-bezier(.2,.75,.25,1) forwards;transform-origin:50% 0}
+@media(max-width:430px){body{padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:calc(101px + env(safe-area-inset-bottom,0px))}.strip{gap:6px}.strip button{min-height:62px;border-radius:16px}.row{grid-template-columns:44px 4px minmax(0,1fr) auto;gap:10px;padding:12px 9px;border-radius:17px}.tabs{gap:3px;padding-left:8px;padding-right:8px}.tabs button{padding-left:3px;padding-right:3px;font-size:11px}.tabs .theme-toggle{min-width:61px;padding:7px 6px}.map-card iframe{height:min(54vh,390px);min-height:280px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media(min-width:1000px){body{max-width:1440px;padding:34px 52px calc(118px + env(safe-area-inset-bottom,0px))}.tabs{width:min(100%,1440px);padding-left:52px;padding-right:52px}.strip{max-width:920px}.two{gap:14px}.box{padding:17px 19px}.row{grid-template-columns:64px 4px minmax(0,1fr) auto;gap:15px;padding-top:15px;padding-bottom:15px}.bd b{font-size:17px}.bd span{font-size:13px}}
+@media(max-width:999px) and (min-width:800px){body{max-width:1000px;padding-left:30px;padding-right:30px}.tabs{width:min(100%,1000px);padding-left:30px;padding-right:30px}}
+.maint-page{--maint-accent:#e0a423;--maint-on-accent:#28241c;max-width:900px;margin:clamp(20px,8vh,72px) auto 0}.maint-page.stopped{--maint-accent:var(--rd);--maint-on-accent:#fff;min-height:calc(100vh - 150px);display:grid;align-content:center}.maint-card{color:var(--tx);border-color:var(--line);background:radial-gradient(ellipse at 50% -15%,color-mix(in srgb,var(--maint-accent) 13%,transparent),transparent 58%),color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);box-shadow:var(--shadow),inset 0 1px color-mix(in srgb,var(--tx) 8%,transparent)}.maint-status{color:var(--hint)}.maint-status i{background:var(--maint-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--maint-accent) 16%,transparent)}.maint-art{border-color:color-mix(in srgb,var(--maint-accent) 24%,var(--line));background:radial-gradient(circle at 35% 28%,color-mix(in srgb,var(--maint-accent) 18%,transparent),color-mix(in srgb,var(--card) 50%,transparent) 65%)}.maint-art:before{border-color:color-mix(in srgb,var(--maint-accent) 24%,transparent)}.maint-art svg{color:var(--maint-accent);filter:drop-shadow(0 5px 13px color-mix(in srgb,var(--maint-accent) 26%,transparent))}.maint-kicker{color:var(--maint-accent)}.maint-copy,.maint-hint{color:var(--hint)}.maint-divider{background:linear-gradient(90deg,transparent,var(--line),transparent)}.maint-retry{background:var(--maint-accent);color:var(--maint-on-accent);box-shadow:0 7px 20px color-mix(in srgb,var(--maint-accent) 20%,transparent)}.maint-page.stopped .maint-art:before{border-color:color-mix(in srgb,var(--rd) 30%,transparent)}
+@media(min-width:800px){.maint-page{max-width:1040px}.maint-page:not(.stopped) .maint-card{max-width:760px;margin-inline:auto}.maint-page.stopped .maint-card{width:min(100%,760px);justify-self:center;padding-top:42px;padding-bottom:36px}}
+.system-panel{overflow:hidden;margin:8px 0 10px;border:1px solid rgba(86,190,129,.23);border-radius:17px;background:#0b1110;color:#dce8e1;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;box-shadow:0 12px 28px rgba(3,10,8,.2)}.system-head{display:flex;align-items:center;gap:10px;min-height:43px;padding:0 13px;background:linear-gradient(90deg,#13201b,#101815);border-bottom:1px solid rgba(120,210,153,.13)}.system-lights{display:flex;gap:5px}.system-lights i{width:7px;height:7px;border-radius:50%;background:#ed6a5e}.system-lights i:nth-child(2){background:#e8bd4b}.system-lights i:nth-child(3){background:#56c982}.system-title{color:#9bb5a5;font-weight:650;letter-spacing:.04em}.system-online{margin-left:auto;color:#63d58c;font-size:10px;font-weight:750;letter-spacing:.08em}.system-online:before{content:"";display:inline-block;width:6px;height:6px;margin:0 6px 1px 0;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}.system-body{padding:13px}.system-row{display:grid;grid-template-columns:minmax(75px,105px) 1fr;gap:8px;padding:3px 0}.system-key{color:#6fae86}.system-value{color:#dce8e1;overflow-wrap:anywhere}.system-files{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(120,210,153,.2)}.system-files-title{margin-bottom:5px;color:#6fae86;font-size:10px;font-weight:700;letter-spacing:.12em}.system-file{display:grid;grid-template-columns:1fr auto;gap:10px;padding:2px 0;color:#bdcfc3}.system-size{color:#8fa899;white-space:nowrap}.system-foot{padding:8px 13px;border-top:1px solid rgba(120,210,153,.12);color:#71877a;font-size:10px;letter-spacing:.04em}.system-panel .system-dim{color:#71877a}
+/* === Liquid Glass bottom bar === */
+.tabs{
+  gap:6px;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));
+  border:1px solid color-mix(in srgb,var(--tx) 14%,transparent);
+  border-bottom:0;
+  border-radius:24px 24px 0 0;
+  background:
+    linear-gradient(180deg, color-mix(in srgb,var(--tx) 6%,transparent) 0%, transparent 18%),
+    color-mix(in srgb,var(--card) 72%,transparent);
+  box-shadow:
+    0 -12px 40px color-mix(in srgb,var(--tx) 10%,transparent),
+    inset 0 1px 0 color-mix(in srgb,#fff 22%,transparent),
+    inset 0 -1px 0 color-mix(in srgb,var(--tx) 6%,transparent);
+  backdrop-filter:blur(28px) saturate(1.55) brightness(1.05);
+  -webkit-backdrop-filter:blur(28px) saturate(1.55) brightness(1.05);
+  isolation:isolate;
+}
+:root[data-theme="dark"] .tabs,
+html:not([data-theme="light"]) .tabs{
+  background:
+    linear-gradient(180deg, color-mix(in srgb,#fff 9%,transparent) 0%, transparent 20%),
+    color-mix(in srgb,var(--card) 55%,transparent);
+  border-color:color-mix(in srgb,#fff 12%,transparent);
+  box-shadow:
+    0 -14px 42px rgba(0,0,0,.35),
+    inset 0 1px 0 color-mix(in srgb,#fff 14%,transparent),
+    inset 0 -1px 0 rgba(0,0,0,.25);
+}
+.tabs button{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;min-width:0;min-height:58px;padding:6px 3px;border-radius:16px;
+  color:var(--hint);font-size:11px;font-weight:650;line-height:1.1;
+  transition:background .2s,color .2s,transform .18s,box-shadow .2s;
+  position:relative;
+}
+.tabs button svg{display:block;width:20px;height:20px;flex:none;opacity:.86;transition:transform .18s,opacity .18s}
+.tabs button span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs .on{
+  background:color-mix(in srgb,var(--ac) 18%,color-mix(in srgb,var(--card) 70%,transparent));
+  color:var(--ac);
+  box-shadow:
+    0 4px 16px color-mix(in srgb,var(--ac) 18%,transparent),
+    inset 0 1px 0 color-mix(in srgb,#fff 25%,transparent),
+    inset 0 0 0 1px color-mix(in srgb,var(--ac) 22%,transparent);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+.tabs .on svg{opacity:1;transform:translateY(-1px)}
+.tabs .theme-toggle{
+  flex:0 0 44px;min-width:44px;min-height:44px;align-self:center;gap:0;padding:8px;
+  border:1px solid color-mix(in srgb,var(--tx) 12%,transparent);
+  border-radius:15px;
+  background:color-mix(in srgb,var(--card) 65%,transparent);
+  color:var(--tx);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 12%,transparent);
+}
+.tabs .theme-toggle svg{width:19px;height:19px;opacity:1}
+.tabs .theme-toggle span{display:none}
+.tabs button:active{transform:scale(.95)}
+@media(max-width:430px){
+  .tabs{gap:4px;padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0}
+  .tabs button{min-height:56px;gap:4px;padding:5px 2px;font-size:10px}
+  .tabs button svg{width:19px;height:19px}
+  .tabs .theme-toggle{flex-basis:42px;min-width:42px;min-height:42px}
+}
+@media(hover:hover){
+  .tabs button:hover{background:color-mix(in srgb,var(--ac) 10%,transparent);color:var(--tx)}
+  .tabs .on:hover{color:var(--ac)}
+}
+:root[data-season="halloween"]{--ac:#f08a38}:root[data-season="new_year"]{--ac:#73aef0}:root[data-season="valentine"]{--ac:#e45d86}:root[data-season="easter"]{--ac:#4b9b72}
+:root[data-season="halloween"] body{background:radial-gradient(ellipse at 88% -8%,rgba(239,119,38,.17),transparent 38%),radial-gradient(ellipse at 5% 55%,rgba(128,75,184,.1),transparent 34%),var(--bg)}
+:root[data-season="new_year"] body{background:radial-gradient(ellipse at 90% -8%,rgba(105,174,239,.18),transparent 38%),radial-gradient(ellipse at 8% 58%,rgba(129,198,236,.1),transparent 34%),var(--bg)}
+:root[data-season="valentine"] body{background:radial-gradient(ellipse at 88% -8%,rgba(235,82,131,.17),transparent 38%),radial-gradient(ellipse at 8% 58%,rgba(238,135,169,.1),transparent 34%),var(--bg)}
+:root[data-season="easter"] body{background:radial-gradient(ellipse at 88% -8%,rgba(109,190,126,.16),transparent 38%),radial-gradient(ellipse at 8% 58%,rgba(246,207,111,.1),transparent 34%),var(--bg)}
+.season-web{position:fixed;top:0;right:0;width:min(39vw,190px);height:min(39vw,190px);z-index:6;pointer-events:none;opacity:.66;background:repeating-radial-gradient(circle at 100% 0,transparent 0 14px,color-mix(in srgb,#d5dce8 60%,transparent) 15px 16px,transparent 17px 29px),repeating-conic-gradient(from 180deg at 100% 0,color-mix(in srgb,#d5dce8 55%,transparent) 0deg 1deg,transparent 1.2deg 13deg);mask-image:linear-gradient(140deg,#000 0%,#0008 50%,transparent 90%)}.season-spider{position:fixed;top:62px;right:clamp(42px,12vw,94px);z-index:7;font-size:23px;pointer-events:none;filter:drop-shadow(0 2px 5px #0006)}
+.season-easter{position:fixed;top:12px;right:10px;z-index:6;display:flex;align-items:flex-end;gap:2px;pointer-events:none;opacity:.88;filter:drop-shadow(0 3px 7px rgba(30,35,38,.22))}.season-bunny{align-self:center;font-size:32px}.season-egg{width:18px;height:25px;margin:0 1px;border:1px solid rgba(255,255,255,.75);border-radius:50% 50% 46% 46%;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.8) 5px 7px),linear-gradient(135deg,#ff9eb4,#f5d68b)}.season-egg.blue{height:22px;background:repeating-linear-gradient(135deg,transparent 0 5px,rgba(255,255,255,.85) 5px 7px),linear-gradient(135deg,#79cbe1,#9e9af0)}.season-paska{width:38px;height:48px;margin-left:2px}.season-paska svg{display:block;width:100%;height:100%}.season-valentine{position:fixed;top:15px;right:16px;z-index:6;display:flex;gap:6px;opacity:.65;pointer-events:none;font-size:19px;filter:drop-shadow(0 3px 6px #0003)}
+#season-decor-root{position:fixed;inset:0;z-index:5;overflow:hidden;pointer-events:none}.season-snow,.season-snow:after{position:fixed;inset:-100px 0 0;z-index:5;pointer-events:none;background-image:radial-gradient(2px 2px at 35px 55px,#fff9 98%,transparent),radial-gradient(1.5px 1.5px at 115px 155px,#fff9 98%,transparent),radial-gradient(2px 2px at 205px 95px,#fff8 98%,transparent),radial-gradient(1px 1px at 290px 205px,#fff9 98%,transparent),radial-gradient(1.5px 1.5px at 370px 40px,#fff8 98%,transparent);background-size:410px 270px;animation:snow-fall 16s linear infinite;opacity:.45}.season-snow:after{content:"";inset:-170px 0 0;background-position:60px 90px;background-size:530px 330px;animation-duration:24s;opacity:.55}@keyframes snow-fall{to{transform:translateY(270px)}}
+@media(prefers-reduced-motion:reduce){.season-snow,.season-snow:after{animation:none}}
+@media(max-width:360px){.tabs{gap:2px;padding-left:4px;padding-right:4px}.tabs button span{font-size:9.5px}.tabs .theme-toggle{flex:0 0 36px;min-width:36px;padding:6px 4px}}
+
+/* ===== Тривоги: новий дизайн (av-*) ===== */
+.av-seg{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:0 0 14px;border-radius:16px;background:color-mix(in srgb,var(--surface) 86%,transparent);border:1px solid var(--line);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4)}
+.av-seg button{min-height:38px;border-radius:12px;font-weight:700;font-size:13.5px;color:var(--hint);transition:background .18s,color .18s,box-shadow .18s}
+.av-seg button.on{background:var(--card);color:var(--tx);box-shadow:0 2px 10px color-mix(in srgb,var(--tx) 12%,transparent)}
+.av-hero{position:relative;overflow:hidden;border-radius:24px;padding:20px;margin-bottom:12px;background:linear-gradient(160deg,color-mix(in srgb,var(--ok) 16%,var(--card)),var(--card) 70%);border:1px solid color-mix(in srgb,var(--ok) 30%,var(--line))}
+.av-hero.rd{color:#fff;background:linear-gradient(145deg,#b52a43,#ef5b68);border-color:transparent;box-shadow:0 14px 34px color-mix(in srgb,var(--rd) 30%,transparent)}
+.av-hero.yl{color:#fff;background:linear-gradient(145deg,#a2650d,#e3a22c);border-color:transparent;box-shadow:0 14px 34px color-mix(in srgb,var(--yl) 28%,transparent)}
+.av-hero-body{display:flex;gap:16px;align-items:center}
+.av-dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 6px color-mix(in srgb,var(--ok) 20%,transparent)}
+.av-hero.rd .av-dot,.av-hero.yl .av-dot{background:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.22);animation:avpulse 2.4s ease-in-out infinite}
+@keyframes avpulse{50%{box-shadow:0 0 0 11px rgba(255,255,255,.07)}}
+.av-kicker{font-size:12.5px;font-weight:700;opacity:.78;letter-spacing:.02em}
+.av-title{font-size:clamp(27px,8vw,35px);font-weight:800;letter-spacing:-.045em;line-height:1.06;margin:3px 0 5px}
+.av-sub{font-size:14px;opacity:.88}
+.av-hero-foot{display:flex;justify-content:space-between;gap:10px;margin-top:18px;padding-top:12px;border-top:1px solid color-mix(in srgb,currentColor 15%,transparent);font-size:12.5px;opacity:.85}
+.av-stale{margin:-6px -6px 16px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--rd) 15%,transparent);border:1px solid color-mix(in srgb,var(--rd) 42%,transparent);font-size:13px;font-weight:700}
+.av-hero.rd .av-stale,.av-hero.yl .av-stale{background:rgba(0,0,0,.22);border-color:rgba(255,255,255,.3)}
+.av-stale small{display:block;font-weight:500;opacity:.88;margin-top:3px;font-size:12.5px;line-height:1.4}
+.av-card{border-radius:22px;padding:16px;margin-bottom:12px;background:var(--card);border:1px solid var(--line)}
+.av-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:14px}
+.av-card-head b{font-size:15.5px;letter-spacing:-.02em}
+.av-card-head span,.av-card-head a{font-size:12.5px;color:var(--hint);text-decoration:none}
+.av-keys{display:flex;align-items:center;gap:5px}.av-keys i,.av-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-left:6px}
+.av-keys i:first-child{margin-left:0}
+.av-keys .rd,.av-legend .rd{background:var(--rd)}.av-keys .yl{background:var(--yl)}.av-keys .ac{background:var(--ac)}.av-keys .ac2{background:color-mix(in srgb,var(--ac) 38%,transparent)}
+.av-24-track{position:relative;height:32px;border-radius:10px;background:var(--surface);overflow:hidden}
+.av-24-track.sm{height:14px;border-radius:5px}
+.av-24-track i{position:absolute;top:0;bottom:0;border-radius:3px}
+.av-24-track i.ls{top:5px;bottom:5px;background:color-mix(in srgb,var(--ac) 24%,transparent)}
+.av-24-track i.rd{background:var(--rd)}.av-24-track i.yl{background:var(--yl)}
+.av-24-track i.now{width:2px;top:0;bottom:0;border-radius:0;background:var(--tx);opacity:.75}
+.av-ticks{display:flex;justify-content:space-between;margin-top:7px;font-size:10.5px;color:var(--hint)}
+.av-legend{display:flex;gap:14px;margin-top:12px;font-size:12px;color:var(--hint)}
+.av-legend i{margin:0 6px 0 0;vertical-align:-1px}.av-legend .ls{background:color-mix(in srgb,var(--ac) 40%,transparent)}.av-legend .nw{width:2px;border-radius:0;background:var(--tx);height:11px}
+.av-map iframe{display:block;width:100%;height:340px;border:0;border-radius:14px;background:var(--surface)}
+.av-chips{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px;scrollbar-width:none}.av-chips::-webkit-scrollbar{display:none}
+.av-chips button{flex:none;min-height:34px;padding:0 14px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:13px;font-weight:650;color:var(--hint);transition:background .18s,color .18s}
+.av-chips button.on{background:var(--ac);border-color:transparent;color:var(--act)}
+.av-day{display:flex;justify-content:space-between;align-items:baseline;margin:20px 4px 8px;font-size:12.5px;color:var(--hint)}
+.av-day:first-of-type{margin-top:4px}.av-day b{color:var(--tx);font-size:14px;letter-spacing:-.01em}
+.av-list{border-radius:18px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.av-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;border-top:1px solid var(--line);background:none}
+.av-row:first-child{border-top:0}button.av-row:active{background:var(--surface)}
+.av-bar{flex:none;width:4px;align-self:stretch;min-height:34px;border-radius:99px}.av-bar.rd{background:var(--rd)}.av-bar.yl{background:var(--yl)}
+.av-row-main{flex:1;min-width:0}.av-row-main b{display:block;font-size:15px;letter-spacing:-.015em}
+.av-row-main span{display:block;font-size:12.5px;color:var(--hint);margin-top:2px}
+.av-row-main em{display:block;font-style:normal;font-size:12px;color:var(--yl);margin-top:5px;font-weight:650;line-height:1.35}
+.av-row-side{flex:none;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--hint)}
+.av-row-side b{font-size:14px;font-weight:650;color:var(--tx)}.av-row-side .av-chev{color:var(--ac);font-size:18px;line-height:1}
+.av-row.is-false{opacity:.5}.av-row.is-false .av-row-main b{text-decoration:line-through}
+.av-more,.av-btn{display:block;width:100%;min-height:44px;margin:14px 0 0;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-weight:700;font-size:14px;color:var(--ac)}
+.av-admin{margin:6px 0 2px}.av-empty{padding:34px 18px;border-radius:20px;border:1px dashed color-mix(in srgb,var(--hint) 34%,var(--line));text-align:center;color:var(--hint);line-height:1.5;font-size:14px}
+.av-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.av-kpi{display:flex;flex-direction:column;gap:3px;padding:14px;border-radius:20px;background:var(--card);border:1px solid var(--line);min-width:0}
+.av-kpi span{font-size:12px;color:var(--hint);font-weight:650}.av-kpi b{font-size:29px;line-height:1.12;letter-spacing:-.045em;font-weight:800}
+.av-kpi small{display:flex;align-items:center;gap:6px;min-height:18px;font-size:12px;color:var(--hint)}
+.av-delta{font-style:normal;font-weight:750;font-size:11.5px;padding:2px 8px;border-radius:99px}
+.av-delta.up{color:var(--rd);background:color-mix(in srgb,var(--rd) 14%,transparent)}.av-delta.down{color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}.av-delta.eq{color:var(--hint);background:var(--surface)}
+.av-svg{display:block;width:100%;height:auto;touch-action:manipulation}.av-svg .gl{stroke:var(--line);stroke-width:1}.av-svg .ax{fill:var(--hint);font-size:9.5px}.av-svg .rc{fill:var(--tx);font-size:15px;font-weight:800;letter-spacing:-.03em}.av-svg .selbg{fill:var(--ac);opacity:.15}.av-svg .bar{cursor:pointer}
+.av-readout{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface);font-size:13px}.av-readout b{letter-spacing:-.01em}.av-readout span{color:var(--hint);text-align:right}
+.av-clock{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.av-ring{flex:none;width:176px;height:176px;margin:0 auto}
+.av-clock-side{flex:1;min-width:120px;display:flex;flex-direction:column;gap:14px}.av-clock-side b{display:block;font-size:26px;letter-spacing:-.045em;line-height:1.1}.av-clock-side span{font-size:12.5px;color:var(--hint)}
+.av-week{display:flex;flex-direction:column;gap:7px}.av-week-axis,.av-week-row{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center}.av-week-axis .av-ticks{margin:0}.av-week-row>span{font-size:12px;color:var(--hint);font-weight:600}
+.av-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.av-big b{font-size:34px;letter-spacing:-.05em;font-weight:800;line-height:1}.av-big span{font-size:13px;color:var(--hint)}
+.av-prog{height:8px;border-radius:99px;background:var(--surface);margin-top:12px;overflow:hidden}.av-prog i{display:block;height:100%;border-radius:99px;background:var(--yl)}
+.av-hbar{display:grid;grid-template-columns:minmax(78px,34%) 1fr 24px;gap:10px;align-items:center;margin:8px 0;font-size:13px}.av-hbar>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.av-hbar>div{height:8px;border-radius:99px;background:var(--surface);overflow:hidden}.av-hbar>div i{display:block;height:100%;border-radius:99px;background:var(--rd)}.av-hbar b{text-align:right;font-size:13px}
+.av-hbar.wide{grid-template-columns:minmax(78px,30%) 1fr 26px 74px}.av-hbar small{color:var(--hint);font-size:11.5px;text-align:right}
+.av-recs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.av-recs .av-kpi{padding:12px;background:var(--surface);border:0}.av-recs .av-kpi b{font-size:21px}
+.av-note{margin:6px 4px 0;line-height:1.5}
+.av-switch{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--line);text-transform:none!important;letter-spacing:0!important;color:var(--tx)!important;font-size:15px!important;margin:0!important;cursor:pointer}
+.av-card .av-switch:first-of-type{border-top:0;padding-top:0}.av-switch b{display:block;font-size:15px;font-weight:650}.av-switch .sm{display:block;margin-top:2px;font-weight:400}
+.av-switch.box{padding:12px 14px!important;border:1px solid var(--line)!important}
+input.av-sw{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:48px!important;min-width:48px;height:29px!important;min-height:29px!important;margin:0!important;padding:0!important;border-radius:99px;background:var(--surface);border:1px solid var(--line);transition:background .2s}
+input.av-sw::after{content:"";position:absolute;top:2px;left:2px;width:23px;height:23px;border-radius:50%;background:var(--hint);transition:transform .2s,background .2s}
+input.av-sw:checked{background:var(--ac);border-color:transparent}input.av-sw:checked::after{transform:translateX(19px);background:var(--act)}
+@media(max-width:360px){.av-hbar.wide{grid-template-columns:minmax(70px,30%) 1fr 22px}.av-hbar.wide small{display:none}.av-ring{width:150px;height:150px}}
+@media(min-width:760px){.av-map iframe{height:420px}}
+@media(prefers-reduced-motion:reduce){.av-hero .av-dot{animation:none!important}}
+.av-stale small{color:inherit!important}
+.av-card-head b{flex:1;min-width:0}.av-card-head span,.av-card-head a{flex:none;max-width:58%;text-align:right}
+.av-ring .ax{fill:var(--hint);font-size:9.5px}.av-ring .rc{fill:var(--tx);font-size:15px;font-weight:800;letter-spacing:-.03em}
+.av-kpi.t b{font-size:23px;line-height:1.2;padding:3px 0}
+.av-cmp{margin:-4px 4px 12px}
+.av-readout{flex-direction:column;gap:2px}.av-readout span{text-align:left}
+
+/* ===== Світло ===== */
+.pw-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.pw-q{min-height:44px;border-radius:13px;background:var(--surface);border:1px solid var(--line);font-weight:750;font-size:14px;letter-spacing:-.01em;color:var(--tx);transition:background .18s,color .18s,transform .15s}
+.pw-q:active{transform:scale(.95)}
+.pw-q.on{background:var(--ac);color:var(--act);border-color:transparent;box-shadow:0 6px 16px color-mix(in srgb,var(--ac) 30%,transparent)}
+.pw-row{display:grid;grid-template-columns:42px 1fr;gap:8px;align-items:center;width:100%;padding:6px 8px;margin:0 -8px;width:calc(100% + 16px);border-radius:12px;text-align:left}
+.pw-row b{font-size:12.5px;letter-spacing:-.01em}.pw-row.on{background:color-mix(in srgb,var(--ac) 13%,transparent)}.pw-row:active{background:var(--surface)}
+.av-24-track i.lv1{background:var(--yl)}.av-24-track i.lv0{background:color-mix(in srgb,var(--ok) 55%,transparent)}.av-24-track i.lvx{background:color-mix(in srgb,var(--hint) 34%,var(--surface));outline:1px solid color-mix(in srgb,var(--hint) 28%,transparent);outline-offset:-1px}
+.pw-levels{display:flex;flex-direction:column;gap:6px;margin-top:12px;font-size:13px}.pw-levels div{display:flex;justify-content:space-between;gap:10px}.pw-levels span{color:var(--hint);text-align:right}
+.pw-hit{margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--yl) 14%,transparent);border:1px solid color-mix(in srgb,var(--yl) 38%,transparent);font-size:13px;font-weight:600;line-height:1.4}
+.pw-lead{margin:-9px 2px 16px;color:var(--hint);font-size:13px;line-height:1.45}
+.pw-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:14px 3px 8px}.pw-heading b{font-size:14px;font-weight:760}.pw-heading span{font-size:11px;color:var(--hint)}
+.pw-selector{padding:0;overflow:hidden}.pw-selector>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px;padding:10px 15px;cursor:pointer;list-style:none}.pw-selector>summary::-webkit-details-marker{display:none}.pw-selector>summary>span:first-child{display:grid;gap:2px}.pw-selector>summary small{font-size:10px;font-weight:800;letter-spacing:.09em}.pw-selector>summary strong{font-size:18px;line-height:1.15}.pw-change{padding:7px 10px;border-radius:10px;background:var(--surface);color:var(--ac);font-size:12px;font-weight:750;white-space:nowrap}.pw-change i{margin-left:3px;font-style:normal}.pw-selector[open]>summary{margin-bottom:12px;border-bottom:1px solid var(--line)}.pw-selector .pw-grid{padding:0 12px 12px}
+.pw-timeline-hint{margin:-4px 1px 9px;font-size:11px}
+.pw-extra{padding:0;overflow:hidden}.pw-extra>summary{display:flex;align-items:center;gap:9px;min-height:52px;padding:11px 15px;cursor:pointer;list-style:none;font-size:14px;font-weight:700}.pw-extra>summary::-webkit-details-marker{display:none}.pw-extra>summary span{margin-left:auto;color:var(--hint);font-size:11px;font-weight:550;text-align:right}.pw-extra>summary:after{content:"+";color:var(--hint);font-size:19px;font-weight:500}.pw-extra[open]>summary:after{content:"−"}.pw-extra[open]>summary{border-bottom:1px solid var(--line)}.pw-extra-body{padding:12px 14px 14px}.pw-extra-body .av-week-axis{margin-bottom:7px}.pw-extra-body .pw-row{padding:9px 8px}
+@media(max-width:360px){.pw-q{font-size:12.5px;min-height:40px}.tabs button span{font-size:9px}}
+.tab-alert{position:absolute;top:7px;left:calc(50% + 6px);width:9px;height:9px;border-radius:50%;background:var(--rd);box-shadow:0 0 0 2px var(--bg);animation:avpulse 2.4s ease-in-out infinite}.tab-alert.yl{background:var(--yl)}
+.av-legend .yl{background:var(--yl)}.av-legend .ok{background:color-mix(in srgb,var(--ok) 60%,transparent)}
+@media(max-width:430px){.tabs{gap:3px;padding-left:6px;padding-right:6px}.tabs .theme-toggle{flex-basis:38px;min-width:38px;min-height:38px}.tabs button span{font-size:10px;letter-spacing:-.02em}}
+@media(max-width:380px){.tabs button span{font-size:9px}.tabs button{padding-left:1px;padding-right:1px}}
+@media(max-width:345px){.tabs button span{font-size:8.5px;letter-spacing:-.04em}.tabs .theme-toggle{flex-basis:32px;min-width:32px}}
+.av-24-track i.pos{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--rd) 72%,transparent) 0 4px,transparent 4px 8px);outline:1px dashed color-mix(in srgb,var(--rd) 70%,transparent);outline-offset:-1px}
+.av-legend .pos{background:repeating-linear-gradient(135deg,var(--rd) 0 2px,transparent 2px 4px);outline:1px solid color-mix(in srgb,var(--rd) 70%,transparent);outline-offset:-1px}
+.av-bar.pos{background:repeating-linear-gradient(180deg,var(--rd) 0 4px,transparent 4px 8px);opacity:.75}.av-row.is-pos .av-row-main b{color:var(--hint)}
+/* Schedule and profile refinements */
+.schedule-top h1{font-size:clamp(26px,6vw,32px);font-weight:760;letter-spacing:-.045em}.schedule-top{margin-bottom:17px}
+.nav{min-height:40px;justify-content:center;gap:10px;margin:2px 2px 17px}.nav button,.nav-current{min-height:36px;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:12px;font-weight:700;color:var(--hint)}.nav button[data-w="0"]{color:var(--ac);background:color-mix(in srgb,var(--ac) 9%,var(--card));border-color:color-mix(in srgb,var(--ac) 20%,var(--line))}.nav-current{display:inline-flex;align-items:center;justify-content:center;background:transparent;border-color:transparent}
+.day-summary{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 16px;padding:18px 20px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,color-mix(in srgb,var(--card) 94%,var(--ac)),var(--card));box-shadow:0 8px 24px color-mix(in srgb,var(--tx) 5%,transparent)}.day-summary-range{font-size:clamp(25px,6vw,32px);font-weight:790;line-height:1;letter-spacing:-.055em;font-variant-numeric:tabular-nums}.day-summary-count{flex:none;padding:7px 10px;border-radius:999px;background:color-mix(in srgb,var(--ac) 11%,var(--surface));color:var(--ac);font-size:12px;font-weight:750;white-space:nowrap}
+.row{margin-bottom:9px;padding-top:14px;padding-bottom:14px}.cl{background:color-mix(in srgb,var(--c) 48%,var(--card));box-shadow:none;opacity:.9}
+.profile-theme{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 13px;padding:15px 16px;border:1px solid var(--line);border-radius:20px;background:var(--card)}.profile-theme-copy b,.profile-theme-copy span{display:block}.profile-theme-copy b{font-size:15px}.profile-theme-copy span{margin-top:3px;color:var(--hint);font-size:12px}.profile-theme .theme-toggle{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:13px;background:var(--surface);font-size:12px;font-weight:700;white-space:nowrap}.profile-theme .theme-toggle svg{width:18px;height:18px;flex:none}
+.profile-section-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:23px 3px 10px}.profile-section-title b{font-size:17px;letter-spacing:-.025em}.profile-section-title span{font-size:11px;color:var(--hint)}.profile-holiday{padding:14px 15px;margin:0 0 8px;border:1px solid var(--line);border-radius:17px;background:var(--card)}.profile-holiday b{display:block;font-size:14px}.profile-holiday span{display:block;margin-top:4px;color:var(--hint);font-size:12px}.profile-empty{padding:17px;border:1px dashed var(--line);border-radius:17px;color:var(--hint);font-size:13px;text-align:center}
+.tabs{gap:4px;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));border-radius:19px 19px 0 0}.tabs button{min-height:51px;gap:3px;padding:4px 3px;font-size:10px}.tabs button svg{width:18px;height:18px}.tabs .on{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 18%,transparent),0 3px 10px color-mix(in srgb,var(--ac) 12%,transparent)}
+@media(max-width:430px){.tabs{gap:2px;padding-left:6px;padding-right:6px}.tabs button{min-height:49px;font-size:9.5px}.tabs button svg{width:17px;height:17px}.day-summary{padding:16px}.day-summary-range{font-size:26px}}
+@media(max-width:350px){.tabs button{font-size:9px}.tabs button svg{width:16px;height:16px}.profile-theme{padding:13px}.profile-theme .theme-toggle{padding:7px 9px}}
+/* Shared visual system for every tab */
+:root{--ui-radius-sm:13px;--ui-radius-md:18px;--ui-radius-lg:22px;--ui-space:12px}
+body{padding-left:clamp(14px,4vw,20px);padding-right:clamp(14px,4vw,20px)}
+.top{align-items:flex-start;margin:3px 0 18px;gap:12px}
+.top h1{font-size:clamp(25px,6.5vw,31px);font-weight:750;letter-spacing:-.04em}
+.top small{margin-top:4px;font-size:13px;line-height:1.4}
+h2{margin-top:22px;margin-bottom:11px;font-size:18px;font-weight:700}
+.box,.av-card,.admin-fold,.profile-theme,.profile-holiday,.day-summary,.duty-highlight,.empty,.av-empty{border-radius:var(--ui-radius-md);box-shadow:none}
+.box,.av-card,.admin-fold,.profile-theme,.profile-holiday,.day-summary{border-color:var(--line);background:var(--card)}
+.box{padding:15px 16px;margin-bottom:10px}
+.av-card{padding:16px;margin-bottom:12px}
+.av-card-head{align-items:center;margin-bottom:13px}
+.av-card-head b,.profile-section-title b,.pw-heading b,.duty-section-title{font-size:15px;font-weight:700;letter-spacing:-.02em}
+.av-card-head span,.av-card-head a{font-size:12px}
+.profile-section-title,.pw-heading,.duty-section-title{margin:22px 2px 10px}
+.av-chips{gap:7px;margin-bottom:14px}
+.av-chips button{min-height:38px;padding:0 14px;border-radius:12px;font-weight:650}
+.pw-selector>summary{min-height:66px;padding:12px 15px}
+.pw-selector .pw-grid{padding:0 12px 12px}
+.pw-q{min-height:42px;border-radius:12px;font-weight:700}
+.pw-change{border-radius:11px}
+.pw-extra>summary,.admin-fold>summary{min-height:54px;padding-top:12px;padding-bottom:12px}
+.pw-extra-body,.admin-fold-body{padding:13px 14px 15px}
+.tabs{gap:5px;padding:7px 12px calc(7px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 94%,transparent);border-top:1px solid var(--line);border-radius:18px 18px 0 0}
+.tabs button{min-height:48px;border-radius:13px;color:var(--hint);font-weight:650}
+.tabs button.on{background:color-mix(in srgb,var(--ac) 11%,var(--card));color:var(--ac);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 14%,transparent)}
+.tabs button svg{width:18px;height:18px;stroke-width:1.8}
+.tabs .theme-toggle{border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+.go,.av-btn,.maint-retry{border-radius:var(--ui-radius-sm);box-shadow:none}
+.b2{border-radius:var(--ui-radius-sm);border:1px solid var(--line)}
+.profile-theme-state{flex:none;display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:17px}
+.sheet .p{border-radius:var(--ui-radius-lg) var(--ui-radius-lg) 0 0}
+.toast{border-radius:14px}
+:root[data-theme="dark"] body{background:radial-gradient(ellipse at 85% -12%,color-mix(in srgb,var(--ac) 4%,transparent),transparent 36%),var(--bg)}
+@media(max-width:430px){.tabs{gap:3px;padding-left:8px;padding-right:8px}.tabs button{min-height:47px}.av-card{padding:14px}.av-chips button{padding:0 12px}}
+</style>
+</head>
+<body>
+<div id="season-decor-root" aria-hidden="true"></div>
+<div id="ticker-slot"></div>
+<div id="app"><div role="status" style="max-width:520px;margin:12vh auto 0;padding:22px;border:1px solid #303746;border-radius:20px;background:#191f2b;color:#edf1f8;font:600 15px/1.5 system-ui,sans-serif">Завантажуємо застосунок…</div></div>
+<div class="tabs" id="tabs"></div>
+<div class="choice-layer" id="choice-layer" hidden><section class="choice-panel" role="dialog" aria-modal="true" aria-labelledby="choice-title"><header class="choice-head"><div class="choice-heading"><small>Оберіть зі списку</small><b id="choice-title">Вибір</b></div><button class="choice-close" type="button" data-choice-close aria-label="Закрити">×</button></header><input class="choice-search" id="choice-search" type="search" placeholder="Пошук" autocomplete="off"><div class="choice-options" id="choice-options"></div><button class="choice-done" type="button" data-choice-close>Готово</button></section></div>
+<div class="sheet" id="sheet"><div class="p" id="panel"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{let shown=false;function showFatal(error){if(shown)return;shown=true;window.__appFatalShown=true;const message=String(error?.message||error||"Невідома помилка").slice(0,500),overlay=document.createElement("div"),card=document.createElement("div"),mark=document.createElement("div"),title=document.createElement("h1"),copy=document.createElement("p"),details=document.createElement("code"),button=document.createElement("button");overlay.id="fatal-overlay";overlay.style.cssText="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:22px;background:#10141c;color:#edf1f8;font:15px/1.5 system-ui,sans-serif";card.style.cssText="width:min(100%,520px);padding:24px;border:1px solid #303746;border-radius:20px;background:#191f2b;box-shadow:0 20px 60px #0008";mark.textContent="!";mark.style.cssText="display:grid;place-items:center;width:40px;height:40px;margin-bottom:14px;border-radius:13px;background:#d7475022;color:#ff7b82;font-size:24px;font-weight:800";title.textContent="Не вдалося відкрити застосунок";title.style.cssText="margin:0 0 8px;font-size:23px;line-height:1.2";copy.textContent="Під час запуску сталася помилка. Спробуйте перезавантажити сторінку. Якщо проблема повториться, передайте адміністратору технічне повідомлення нижче.";copy.style.cssText="margin:0 0 14px;color:#a0aabc";details.textContent=message;details.style.cssText="display:block;max-height:110px;overflow:auto;margin:0 0 14px;padding:10px;border:1px solid #303746;border-radius:10px;background:#10141c;color:#a0aabc;font:12px/1.45 ui-monospace,Consolas,monospace;overflow-wrap:anywhere";button.textContent="Перезавантажити застосунок";button.style.cssText="width:100%;padding:13px;border:0;border-radius:12px;background:#4263eb;color:white;font:700 15px system-ui,sans-serif";button.addEventListener("click",()=>location.reload());card.append(mark,title,copy,details,button);overlay.append(card);document.body.append(overlay);document.getElementById("tabs")?.replaceChildren()}window.__showAppFatal=showFatal;addEventListener("error",event=>{if(event.target===window)showFatal(event.error||event.message)});addEventListener("unhandledrejection",event=>showFatal(event.reason));setTimeout(()=>{if(!window.__appRendered&&!shown)showFatal("Застосунок не завершив завантаження за 18 секунд")},18000)})();
+</script>
+<script>
+const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand()}
+const qs=new URLSearchParams(location.search);
+let API=qs.get("api")||localStorage.getItem("api")||"";if(qs.get("api"))localStorage.setItem("api",API);
+const hdr=()=>({"Content-Type":"application/json","X-Init-Data":tg?tg.initData:""});
+const fetchJSON=async(url,options={})=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const r=await fetch(url,{...options,signal:controller.signal});if(!r.ok)throw r.status;return await r.json()}finally{clearTimeout(timer)}};
+const get=async p=>fetchJSON(API+p,{headers:hdr()});
+const post=async(p,b)=>fetchJSON(API+p,{method:"POST",headers:hdr(),body:JSON.stringify(b)});
+const $=id=>document.getElementById(id),D=864e5,esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function lessonNames(){const names=[...(st.lesson_names||[]),...Object.values(st.days||{}).flatMap(d=>(d.lessons||[]).map(l=>l.name)),...Object.keys(st.settings?.remote_lesson_links||{})];return [...new Set(names.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"uk"))}
+let activeChoice=null;
+function appChoice(id,options,selected="",placeholder="Оберіть"){return `<div class="app-choice"><input type="hidden" ${id?`id="${id}"`:""} class="app-choice-value" value="${esc(selected)}"><button class="app-choice-toggle" type="button" data-app-choice-toggle aria-expanded="false" aria-haspopup="dialog"><span class="app-choice-label">${esc(options.find(([value])=>String(value)===String(selected))?.[1]||placeholder)}</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="app-choice-options" hidden>${options.map(([value,label])=>`<button class="app-choice-option ${String(value)===String(selected)?"selected":""}" type="button" data-app-choice-value="${esc(value)}">${esc(label)}</button>`).join("")}</div></div>`}
+function closeAppChoice(restore=false){const layer=$("choice-layer");layer.hidden=true;if(activeChoice){activeChoice.classList.remove("open");const toggle=activeChoice.querySelector("[data-app-choice-toggle]");toggle.setAttribute("aria-expanded","false");if(restore)toggle.focus()}activeChoice=null}
+function openAppChoice(field){if(activeChoice===field){closeAppChoice(true);return}closeAppChoice();activeChoice=field;field.classList.add("open");field.querySelector("[data-app-choice-toggle]").setAttribute("aria-expanded","true");const options=field.querySelector(".app-choice-options"),list=$("choice-options"),search=$("choice-search"),hidden=field.querySelector(".app-choice-value"),title=field.closest(".duty-picker")?.querySelector("label")?.textContent||field.closest(".two")?.querySelector(":scope > div > label")?.textContent||field.closest(".lesson-link-row")?.querySelector(".app-choice-label")?.textContent||field.closest(".admin-fold-body")?.querySelector("label")?.textContent||hidden.id||"Вибір";$("choice-title").textContent=title;search.value="";search.hidden=options.children.length<=5;list.replaceChildren(...[...options.children].map(x=>{const clone=x.cloneNode(true);clone.className="choice-option"+(x.classList.contains("selected")?" selected":"");return clone}));$("choice-layer").hidden=false;list.querySelector(".choice-option.selected")?.scrollIntoView({block:"nearest"})}
+function appChoiceClick(e){const layer=e.target.closest("#choice-layer");if(layer){if(e.target===layer||e.target.closest("[data-choice-close]")){closeAppChoice(true);return true}const option=e.target.closest("[data-app-choice-value]");if(!option||option.disabled||!activeChoice)return true;const field=activeChoice,hidden=field.querySelector(".app-choice-value");hidden.value=option.dataset.appChoiceValue;field.querySelector(".app-choice-label").textContent=option.textContent;field.querySelectorAll(".app-choice-option").forEach(x=>x.classList.toggle("selected",x.dataset.appChoiceValue===hidden.value));const linkSubject=field.closest(".lesson-link-row")?.querySelector(".lesson-link-subject");if(linkSubject)linkSubject.value=hidden.value;closeAppChoice(true);syncDutyChoices();if(hidden.id==="seasonal_theme")act(()=>post("/api/admin/settings",{key:"seasonal_theme",value:hidden.value}),"Оформлення змінено");if(hidden.id==="app-mode"){const mode=hidden.value,label={open:"Застосунок відкрито",maintenance:"Технічні роботи увімкнено",stopped:"Застосунок зупинено"}[mode];act(()=>post("/api/admin/settings",{key:"app_mode",value:mode}),label)}return true}const toggle=e.target.closest("[data-app-choice-toggle]");if(toggle){openAppChoice(toggle.closest(".app-choice"));return true}return false}
+function syncDutyChoices(){const one=$("duty-one")?.value,two=$("duty-two")?.value;document.querySelectorAll(".duty-picker").forEach(p=>p.querySelectorAll(".app-choice-option").forEach(x=>x.disabled=x.dataset.appChoiceValue===(p.dataset.picker==="one"?two:one)))}
+function appChoiceInput(e){if(e.target.id!=="choice-search")return;const q=e.target.value.trim().toLocaleLowerCase("uk"),list=$("choice-options");let visible=0;list.querySelectorAll(".choice-option").forEach(x=>{x.hidden=!x.textContent.toLocaleLowerCase("uk").includes(q);if(!x.hidden)visible++});let empty=list.querySelector(".choice-empty");if(!visible&&!empty){empty=document.createElement("div");empty.className="choice-empty";empty.textContent="Нічого не знайдено";list.append(empty)}else if(visible)empty?.remove()}
+document.addEventListener("click",e=>appChoiceClick(e));document.addEventListener("input",appChoiceInput);document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("choice-layer").hidden)closeAppChoice(true)});
+function lessonLinkRow(name="",url=""){return `<div class="lesson-link-row">${appChoice("",lessonNames().map(n=>[n,n]),name,"Оберіть урок")}<input class="lesson-link-subject" type="hidden" value="${esc(name)}"><input class="lesson-link-url" type="url" placeholder="https://посилання-на-урок" value="${esc(url)}" aria-label="Посилання"><button class="b2 rd" data-link-remove type="button" aria-label="Видалити рядок">×</button></div>`}
+function renderLessonLinkRows(){const links=st.settings?.remote_lesson_links||{},rows=Object.entries(links);return (rows.length?rows:[["",""]]).map(([name,url])=>lessonLinkRow(name,url)).join("")}
+const DN=["Пн","Вт","Ср","Чт","Пт","Сб","Нд"],DF=["Понеділок","Вівторок","Середа","Четвер","П'ятниця","Субота","Неділя"];
+const HUE={"Математика":215,"Алгебра":215,"Геометрія":265,"Англ":340,"Укр. мова":45,"Укр. літ":30,"Хімія":150,"Фіз-ра":8,"Історія":22,"Біологія":125,"Фізика":262,"Зар. літ":295,"Інформатика":190,"Географія":95,"ЗБД":0,"Правознавство":235,"Мистецтво":320,"Музика":320,"Технології":70,"Фінансова грамотність":170,"Громадянська":235};
+const col=n=>{const k=Object.keys(HUE).find(k=>n.startsWith(k));const h=k?HUE[k]:[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%360;return k==="ЗБД"?"hsl(0 0% 55%)":`hsl(${h} 68% 56%)`};
+function kyiv(){const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Kyiv",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value]));return new Date(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute))}
+const iso=d=>d.toISOString().slice(0,10),fd=s=>s.slice(8,10)+"."+s.slice(5,7),U=s=>new Date(s+"T00:00:00Z"),wd=d=>(d.getUTCDay()+6)%7;
+const mins=s=>{const[a,b]=s.split(":");return+a*60+ +b},fm=m=>m>=60?Math.floor(m/60)+" год "+(m%60?m%60+" хв":""):m+" хв";
+const mon=d=>new Date(U(iso(d)).getTime()-wd(d)*D);
+let tab="sch",off=0,sel=null,st=null,offline=false,admin=false,adminDay=null,adminDate=null,adminOv=null,wv=false,curL=null,datePickerTarget="",calendarCursor=null;
+function effectiveTheme(){return tg?.colorScheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}
+function syncTelegramTheme(){const next=effectiveTheme()==="dark"?"dark":"light",changed=document.documentElement.dataset.theme!==next;document.documentElement.dataset.theme=next;if(changed&&window.__appRendered&&!window.__appFatalShown)render()}
+syncTelegramTheme();
+if(tg?.onEvent)tg.onEvent("themeChanged",syncTelegramTheme);else matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",syncTelegramTheme);
+const SEASONS={halloween:{name:"Геловін",icon:"🎃",mark:"✦"},new_year:{name:"Новий рік та Різдво",icon:"❄️",mark:"✧"},valentine:{name:"День закоханих",icon:"💗",mark:"♡"},easter:{name:"Великдень",icon:"🌷",mark:"✿"}};
+function orthodoxEaster(year){const a=year%4,b=year%7,c=year%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7,month=Math.floor((d+e+114)/31),day=(d+e+114)%31+1;return new Date(Date.UTC(year,month-1,day+13))}
+function seasonalTheme(){const choice=st?.settings?.seasonal_theme||"auto";if(choice!=="auto")return choice==="none"?"":choice;const now=kyiv(),month=now.getUTCMonth()+1,day=now.getUTCDate(),today=Date.UTC(now.getUTCFullYear(),month-1,day);if((month===10&&day>=20)||(month===11&&day<=2))return "halloween";if((month===12&&day>=20)||(month===1&&day<=8))return "new_year";if(month===2&&day>=10&&day<=15)return "valentine";for(const year of [now.getUTCFullYear()-1,now.getUTCFullYear(),now.getUTCFullYear()+1])if(Math.abs(today-orthodoxEaster(year).getTime())<=4*D)return "easter";return ""}
+function seasonalDecor(){const id=seasonalTheme();if(id==="halloween")return `<div class="season-web" aria-hidden="true"></div><span class="season-spider" aria-hidden="true">🕷️</span>`;if(id==="new_year")return `<div class="season-snow" aria-hidden="true"></div>`;if(id==="easter")return `<div class="season-easter" aria-hidden="true"><span class="season-bunny">🐇</span><i class="season-egg"></i><i class="season-egg blue"></i><span class="season-paska"><svg viewBox="0 0 48 60" aria-hidden="true"><path d="M9 54V26C9 14 15 7 24 7s15 7 15 19v28Z" fill="#dca45c" stroke="#9b642f" stroke-width="2"/><path d="M9 27q7-5 15 0t15 0v7q-7 5-15 0T9 34Z" fill="#fff0d7"/><path d="M24 15v12m-5-6h10" stroke="#e9a8b5" stroke-width="3" stroke-linecap="round"/><path d="M12 49h24" stroke="#f6d486" stroke-width="3" stroke-linecap="round"/></svg></span></div>`;if(id==="valentine")return `<div class="season-valentine" aria-hidden="true"><span>♡</span><span>♥</span><span>♡</span></div>`;return ""}
+const E=l=>l.end,F=l=>l.early_end||l.end;
+let notes={};try{notes=JSON.parse(localStorage.getItem("hw")||"{}")}catch(e){}
+const saveN=()=>{try{localStorage.setItem("hw",JSON.stringify(notes))}catch(e){}};
+try{localStorage.removeItem("homework_tasks_v1")}catch(e){}
+const taskBadge=k=>notes[k]?"📝":"";
+let dutyData=null,dutyError="",adminActivity=null;
+const hap=()=>{try{tg&&tg.HapticFeedback.selectionChanged()}catch(e){}};
+const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)};
+const sheet=h=>{$("panel").innerHTML=h;$("sheet").classList.add("on")},closeSheet=()=>$("sheet").classList.remove("on");
+let reportSending=false;
+async function sendReport(btn){if(reportSending)return;const text=$("report-text").value.trim();if(text.length<3)return toast("Додайте трохи більше деталей");reportSending=true;btn.disabled=true;try{await post("/api/report",{text,page:tab,date:tab==="sch"?sel:""});closeSheet();toast("Повідомлення надіслано адміністраторам")}catch(error){btn.disabled=false;toast(error===429?"Можна надсилати повідомлення раз на хвилину":error===403?"Відкрийте застосунок через Telegram":"Не вдалося надіслати повідомлення")}finally{reportSending=false}}
+$("sheet").onclick=e=>{if(e.target.id==="sheet"){closeSheet();return}const sr=e.target.closest('[data-action="send-report"]');if(sr){sendReport(sr);return}const timeOpen=e.target.closest("[data-time-open]");if(timeOpen){const id=timeOpen.dataset.timeOpen,picker=document.querySelector(`[data-time-picker="${id}"]`);picker.classList.toggle("open");if(picker.classList.contains("open")){const value=$(id).value||"08:00",[hour,minute]=value.split(":");picker.querySelectorAll(".time-option").forEach(x=>x.classList.toggle("selected",x.dataset.timeValue===(x.dataset.timePart==="hour"?hour:minute)));picker.querySelectorAll(".time-option.selected").forEach(x=>x.scrollIntoView({block:"center"}))}return}const timeValue=e.target.closest("[data-time-value]");if(timeValue){const id=timeValue.dataset.timeTarget,part=timeValue.dataset.timePart,input=$(id),value=(input.value||"08:00").split(":");value[part==="hour"?0:1]=timeValue.dataset.timeValue;input.value=value.join(":");document.querySelector(`[data-time-display="${id}"]`).textContent=input.value;document.querySelectorAll(`[data-time-picker="${id}"] .time-option[data-time-part="${part}"]`).forEach(x=>x.classList.toggle("selected",x===timeValue));return}const timeDone=e.target.closest("[data-time-done]");if(timeDone){document.querySelector(`[data-time-picker="${timeDone.dataset.timeDone}"]`).classList.remove("open");return}const b=e.target.closest("[data-cal-move],[data-cal-date]");if(!b)return;if(b.dataset.calMove){calendarCursor=new Date(Date.UTC(calendarCursor.getUTCFullYear(),calendarCursor.getUTCMonth()+Number(b.dataset.calMove),1));drawCalendar();return}const value=b.dataset.calDate,input=$(datePickerTarget),display=document.querySelector(`[data-date-display="${datePickerTarget}"]`);if(input)input.value=value;if(display){display.textContent=dateLabel(value);display.classList.remove("empty")}closeSheet();if(input&&input.id==="ad")input.dispatchEvent(new Event("change",{bubbles:true}))};
+function dateLabel(value){return value?`${fd(value)}.${value.slice(0,4)}`:"Оберіть дату"}
+function dateControl(id,value=""){
+ const label=dateLabel(value);
+ return `<input class="date-hidden" type="hidden" id="${id}" value="${esc(value)}"><button type="button" class="date-field" data-date-target="${id}"><span class="date-value ${value?"":"empty"}" data-date-display="${id}">${label}</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>`
+}
+function timeControl(id,value=""){
+ const hours=Array.from({length:24},(_,i)=>String(i).padStart(2,"0")),minutes=Array.from({length:60},(_,i)=>String(i).padStart(2,"0")),parts=(value||"08:00").split(":");
+ const options=(items,part)=>items.map(v=>`<button type="button" class="time-option ${value&&v===parts[part==="hour"?0:1]?"selected":""}" data-time-target="${id}" data-time-part="${part}" data-time-value="${v}">${v}</button>`).join("");
+ return `<div class="time-control"><input type="hidden" id="${id}" value="${esc(value)}"><button type="button" class="time-field" data-time-open="${id}"><span data-time-display="${id}">${value||"Оберіть час"}</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="time-picker" data-time-picker="${id}"><div class="time-column"><b>Година</b><div class="time-options">${options(hours,"hour")}</div></div><div class="time-column"><b>Хвилини</b><div class="time-options">${options(minutes,"minute")}</div></div><button type="button" class="time-done" data-time-done="${id}">Готово</button></div></div>`
+}
+function drawCalendar(){
+ const year=calendarCursor.getUTCFullYear(),month=calendarCursor.getUTCMonth(),first=new Date(Date.UTC(year,month,1)),offset=(first.getUTCDay()+6)%7,count=new Date(Date.UTC(year,month+1,0)).getUTCDate(),selected=$(datePickerTarget)?.value||"",today=iso(kyiv());
+ const title=new Intl.DateTimeFormat("uk-UA",{month:"long",year:"numeric",timeZone:"UTC"}).format(calendarCursor);
+ let cells=Array.from({length:offset},()=>`<button class="blank" tabindex="-1" aria-hidden="true"></button>`).join("");
+ for(let day=1;day<=count;day++){const value=`${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;cells+=`<button type="button" data-cal-date="${value}" class="${value===selected?"selected ":""}${value===today?"today":""}">${day}</button>`}
+ $("panel").innerHTML=`<div class="calendar-head"><button type="button" data-cal-move="-1" aria-label="Попередній місяць">‹</button><strong>${title}</strong><button type="button" data-cal-move="1" aria-label="Наступний місяць">›</button></div><div class="calendar-week">${["Пн","Вт","Ср","Чт","Пт","Сб","Нд"].map(x=>`<span>${x}</span>`).join("")}</div><div class="calendar-grid">${cells}</div><button type="button" class="calendar-today" data-cal-date="${today}">Сьогодні · ${dateLabel(today)}</button>`
+}
+function openDatePicker(target){datePickerTarget=target;const value=$(target)?.value;const base=value?U(value):kyiv();calendarCursor=new Date(Date.UTC(base.getUTCFullYear(),base.getUTCMonth(),1));drawCalendar();$("sheet").classList.add("on")}
+const lvl=a=>a.level==="red"?"Червоний рівень":a.level==="yellow"?"Жовтий рівень":"Тривога";
+const cls=a=>!a.active?"":a.level==="yellow"?"yl":"rd";
+const dur=m=>m<1?"щойно":fm(m);
+const since=a=>a.since?Math.max(0,Math.floor((Date.now()-Date.parse(a.since))/6e4)):null;
+
+const MONTHS_UK=["січень","лютий","березень","квітень","травень","червень","липень","серпень","вересень","жовтень","листопад","грудень"];
+const monthLabel=m=>MONTHS_UK[+m.slice(5,7)-1]+" "+m.slice(0,4);
+const recWord=n=>n%10===1&&n%100!==11?"запис":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?"записи":"записів";
+const alWord=n=>n%10===1&&n%100!==11?"тривога":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?"тривоги":"тривог";
+const startWord=n=>n%10===1&&n%100!==11?"запуск":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?"запуски":"запусків";
+const lessonWord=n=>n%10===1&&n%100!==11?"урок":(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?"уроки":"уроків";
+
+/* ===== Тривоги: розділи Зараз / Історія / Статистика ===== */
+let alertView="now",histFilter="all",histLimit=25,statsPeriod=30,statsSel=null,adminUsers=null;
+const pad2=n=>String(n).padStart(2,"0"),fmt=m=>fm(Math.max(0,Math.round(m))).trim(),hmm=x=>pad2(Math.floor(x/60))+":"+pad2(x%60);
+const MONTHS_GEN=["січня","лютого","березня","квітня","травня","червня","липня","серпня","вересня","жовтня","листопада","грудня"];
+const dayLabel=d=>`${DN[wd(U(d))]}, ${+d.slice(8)} ${MONTHS_GEN[+d.slice(5,7)-1]}`;
+const hrsLabel=h=>h>=24?`${Math.floor(h/24)} дн${h%24?" "+h%24+" год":""}`:`${h} год`;
+const minOf=x=>+x.slice(11,13)*60+ +x.slice(14,16);
+const posStyle=(a,b)=>`left:${(a/14.4).toFixed(2)}%;width:${Math.max(0.6,(b-a)/14.4).toFixed(2)}%`;
+const kpi=(label,value,sub,c="")=>`<div class="av-kpi ${c}"><span>${label}</span><b>${value}</b><small>${sub||""}</small></div>`;
+const fmtS=m=>{m=Math.max(0,Math.round(m));return m>=60?`${Math.floor(m/60)} г${m%60?" "+m%60+" хв":""}`:`${m} хв`};
+const TICKS=`<div class="av-ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`;
+const levelName=l=>l==="red"?"Червоний":l==="yellow"?"Жовтий":"Невідомий";
+const alertMinutes=x=>Math.max(0,Math.round(((x.end?Date.parse(x.end):Date.now())-Date.parse(x.start))/6e4));
+
+function heroHtml(){
+ const a=st.alert,m=since(a),ago=a.last_ok?Math.floor((Date.now()-Date.parse(a.last_ok))/1e3):null;
+ const last=a.history.find(x=>x.end&&!x.is_false);
+ let sub;
+ if(a.active)sub=(m!==null?"Триває "+(m<1?"менше хвилини":fmt(m)):"Триває")+(a.since?` · з ${a.since.slice(11,16)}`:"");
+ else if(last){const g=(Date.now()-Date.parse(last.end))/6e4;sub=`Без тривог ${g<1?"менше хвилини":fmt(g)}`}
+ else sub="Журнал тривог поки порожній";
+ const checked=ago===null?"Ще не було перевірки":"Перевірено "+(ago<60?ago+" с":ago<3600?Math.floor(ago/60)+" хв":Math.floor(ago/3600)+" год")+" тому";
+ const stale=a.stale?`<div class="av-stale">⚠️ Дані про тривоги не оновлюються вже ${a.stale_minutes} хв<small>Статус може бути неактуальним, бот міг пропустити тривогу. Дивіться офіційну мапу нижче.${admin&&a.last_error?"<br>Причина: "+esc(a.last_error):""}</small></div>`:"";
+ return `<section id="av-hero" class="av-hero ${a.active?(a.level==="yellow"?"yl":"rd"):"ok"}">${stale}<div class="av-hero-body"><span class="av-dot"></span><div><div class="av-kicker">${a.active?"Повітряна тривога":esc(a.region)}</div><div class="av-title">${a.active?lvl(a):"Тривоги немає"}</div><div class="av-sub">${sub}</div></div></div><div class="av-hero-foot"><span>${checked}</span><span>Сьогодні: ${a.today.count} · ${fmt(a.today.minutes)}</span></div></section>`}
+
+function todayHtml(){
+ const a=st.alert,now=kyiv(),t=iso(now),cur=now.getUTCHours()*60+now.getUTCMinutes(),segs=[];
+ a.history.forEach(x=>{if(x.is_false)return;const sd=x.start.slice(0,10),ed=x.end?x.end.slice(0,10):t;if(sd>t||ed<t)return;
+  const s0=sd<t?0:minOf(x.start),e0=x.end?(ed>t?1440:minOf(x.end)):cur;segs.push({s:s0,e:Math.max(e0,s0+4),level:x.level})});
+ const day=st.days&&st.days[t],ls=(day&&!day.holiday&&!day.ended?day.lessons:[]).filter(l=>!l.cancelled&&l.start&&l.end);
+ const sum=a.today.count?`${a.today.count} ${alWord(a.today.count)} · ${fmt(a.today.minutes)}`:"тривог не було";
+ return `<section class="av-card"><div class="av-card-head"><b>Сьогодні</b><span>${sum}</span></div><div class="av-24-track">${ls.map(l=>`<i class="ls" style="${posStyle(mins(l.start),mins(F(l)))}"></i>`).join("")}${segs.map(g=>`<i class="${g.level==="yellow"?"yl":"rd"}" style="${posStyle(g.s,g.e)}"></i>`).join("")}<i class="now" style="left:${(cur/14.4).toFixed(2)}%"></i></div>${TICKS}<div class="av-legend"><span><i class="rd"></i>тривога</span>${ls.length?`<span><i class="ls"></i>уроки</span>`:""}<span><i class="nw"></i>зараз</span></div></section>`}
+
+function airMap(){return `<section class="av-card av-map"><div class="av-card-head"><b>Мапа тривог</b><a href="https://alerts.in.ua/" target="_blank" rel="noopener noreferrer">alerts.in.ua ↗</a></div><iframe id="alert-map-frame" src="https://alerts.in.ua/?embed" title="Мапа повітряних тривог" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen"></iframe></section>`}
+
+function histRow(x){
+ const s=x.start,e=x.end,dur=alertMinutes(x);
+ const inner=`<i class="av-bar ${x.level==="yellow"?"yl":"rd"}"></i><div class="av-row-main"><b>${s.slice(11,16)} – ${e?e.slice(11,16):"триває"}</b><span>${levelName(x.level)} рівень${x.is_false?" · хибна":""}</span>${x.hit&&x.hit.length?`<em>Перервала: ${x.hit.map(h=>`${h.number}-й ${esc(h.name)}`).join(", ")}</em>`:""}</div><div class="av-row-side"><b>${dur<1?"<1 хв":fmt(dur)}</b>${admin?`<span class="av-chev">›</span>`:""}</div>`;
+ const c=`av-row${x.is_false?" is-false":""}`;
+ return admin?`<button type="button" class="${c}" data-alert-id="${esc(x.id)}">${inner}</button>`:`<div class="${c}">${inner}</div>`}
+function historyHtml(){
+ const f=histFilter,list=st.alert.history.filter(x=>f==="all"||x.level===f||(f==="lessons"&&x.hit&&x.hit.length));
+ if(!list.length)return `<div class="av-empty">${st.alert.history.length?"За цим фільтром записів немає.":"Поки що записів немає. Журнал заповнюється автоматично, коли бот фіксує тривогу."}</div>`;
+ const t=iso(kyiv()),y=iso(new Date(U(t)-D)),shown=list.slice(0,histLimit),groups=[];
+ shown.forEach(x=>{const d=x.start.slice(0,10);let g=groups[groups.length-1];if(!g||g.d!==d){g={d,items:[]};groups.push(g)}g.items.push(x)});
+ let h=groups.map(g=>{const real=g.items.filter(x=>!x.is_false),mn=real.reduce((q,x)=>q+alertMinutes(x),0);
+  return `<div class="av-day"><b>${g.d===t?"Сьогодні":g.d===y?"Вчора":dayLabel(g.d)}</b><span>${real.length} ${alWord(real.length)}${mn?" · "+fmt(mn):""}</span></div><div class="av-list">${g.items.map(histRow).join("")}</div>`}).join("");
+ if(list.length>shown.length)h+=`<button type="button" class="av-more" data-more>Показати ще ${list.length-shown.length}</button>`;
+ return h}
+function histToolbar(){return `<div class="av-chips">${[["all","Усі"],["red","Червоні"],["yellow","Жовті"],["lessons","На уроках"]].map(([k,n])=>`<button type="button" data-afilter="${k}" class="${k===histFilter?"on":""}">${n}</button>`).join("")}</div>`}
+function histAdminTools(){return `<div class="av-admin"><button type="button" class="av-btn" id="alert-add">+ Додати запис про тривогу</button></div>${clearMonthsBlock()}`}
+
+function refreshAlertPage(){
+ const off=$("alert-offline");if(off)off.hidden=!offline;
+ const hw=$("av-hero-wrap");if(hw)hw.innerHTML=heroHtml();
+ const tw=$("av-today-wrap");if(tw)tw.innerHTML=todayHtml();
+ const hl=$("av-history");if(hl)hl.innerHTML=historyHtml();
+}
+
+/* --- діаграми --- */
+function stackChart(items,c1,c2){
+ const W=340,H=146,L=26,R=4,T=8,B=22,pw=W-L-R,ph=H-T-B,n=items.length,mx=Math.max(3,...items.map(i=>i.a+i.b)),slot=pw/n,bw=Math.max(2,Math.min(18,slot*0.68));
+ const sel=statsSel&&items.some(i=>i.date===statsSel)?statsSel:(([...items].reverse().find(i=>i.a+i.b)||items[n-1]).date);
+ let g="";
+ [0,Math.round(mx/2),mx].forEach(v=>{const y=T+ph-ph*v/mx;g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" class="gl"/><text x="${L-6}" y="${y+3}" class="ax" text-anchor="end">${v}</text>`});
+ items.forEach((d,i)=>{const x=L+i*slot+(slot-bw)/2,ha=ph*d.a/mx,hb=ph*d.b/mx;
+  g+=`<g data-bar="${d.date}" class="bar">${d.date===sel?`<rect x="${L+i*slot}" y="${T}" width="${slot}" height="${ph}" class="selbg"/>`:`<rect x="${L+i*slot}" y="${T}" width="${slot}" height="${ph}" fill="transparent"/>`}`;
+  if(d.a)g+=`<rect x="${x}" y="${T+ph-ha}" width="${bw}" height="${ha}" rx="2" fill="${c1}"/>`;
+  if(d.b)g+=`<rect x="${x}" y="${T+ph-ha-hb}" width="${bw}" height="${hb}" rx="2" fill="${c2}"/>`;
+  if(!d.a&&!d.b)g+=`<rect x="${x}" y="${T+ph-1.5}" width="${bw}" height="1.5" fill="var(--line)"/>`;
+  g+=`</g>`});
+ const lab=(i,anc)=>`<text x="${anc==="start"?L:anc==="end"?W-R:L+i*slot+slot/2}" y="${H-5}" class="ax" text-anchor="${anc}">${fd(items[i].date)}</text>`;
+ g+=lab(0,"start")+(n>8?lab(Math.floor(n/2),"middle"):"")+lab(n-1,"end");
+ return {svg:`<svg viewBox="0 0 ${W} ${H}" class="av-svg" role="img">${g}</svg>`,sel}}
+
+function clockRing(arr){
+ const mx=Math.max(1,...arr),c=90,ri=38,ro=68,pt=(r,deg)=>{const a=(deg-90)*Math.PI/180;return [c+r*Math.cos(a),c+r*Math.sin(a)]};
+ let g="";
+ arr.forEach((v,i)=>{const [x0,y0]=pt(ro,i*15+0.9),[x1,y1]=pt(ro,(i+1)*15-0.9),[x2,y2]=pt(ri,(i+1)*15-0.9),[x3,y3]=pt(ri,i*15+0.9);
+  g+=`<path d="M${x0.toFixed(2)} ${y0.toFixed(2)}A${ro} ${ro} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}A${ri} ${ri} 0 0 0 ${x3.toFixed(2)} ${y3.toFixed(2)}Z" ${v?`fill="var(--rd)" fill-opacity="${(0.2+0.8*v/mx).toFixed(2)}"`:`fill="var(--line)"`}/>`});
+ [[0,"00"],[90,"06"],[180,"12"],[270,"18"]].forEach(([deg,t])=>{const [x,y]=pt(ro+11,deg);g+=`<text x="${x.toFixed(1)}" y="${(y+3).toFixed(1)}" class="ax" text-anchor="middle">${t}</text>`});
+ const peak=arr.indexOf(Math.max(...arr)),has=arr.some(v=>v);
+ g+=has?`<text x="${c}" y="${c-1}" class="rc" text-anchor="middle">${pad2(peak)}–${pad2((peak+1)%24)}</text><text x="${c}" y="${c+14}" class="ax" text-anchor="middle">пік · ${arr[peak]}</text>`:`<text x="${c}" y="${c+4}" class="ax" text-anchor="middle">немає даних</text>`;
+ return `<svg viewBox="0 0 180 180" class="av-ring" role="img">${g}</svg>`}
+
+function weekStrip(S){
+ return `<div class="av-week"><div class="av-week-axis"><span></span>${TICKS}</div>${S.week.map(w=>`<div class="av-week-row"><span>${DN[wd(U(w.date))]} ${+w.date.slice(8)}</span><div class="av-24-track sm">${w.segments.map(g=>`<i class="${g.level==="yellow"?"yl":"rd"}" style="${posStyle(g.s,g.e)}"></i>`).join("")}</div></div>`).join("")}</div>`}
+
+function statsViewHtml(){
+ const S=alertStats;
+ if(!S)return `<div class="av-empty">Завантажуємо статистику…</div>`;
+ const t=S.totals;
+ if(!t.count)return `<div class="av-empty">Поки що немає даних для статистики.</div>`;
+ const n=statsPeriod,days=S.by_day.slice(-n),prev=S.by_day.slice(-2*n,-n),sum=(arr,k)=>arr.reduce((q,x)=>q+x[k],0);
+ const cur={count:sum(days,"count"),minutes:sum(days,"minutes"),night:sum(days,"night")};
+ const hasPrev=t.since&&prev.length===n&&t.since<=prev[0].date,pv=hasPrev?{count:sum(prev,"count"),minutes:sum(prev,"minutes")}:null;
+ const delta=(c,p,f)=>p===null?"":c===p?`<i class="av-delta eq">без змін</i>`:`<i class="av-delta ${c>p?"up":"down"}">${c>p?"▲ +":"▼ −"}${f(Math.abs(c-p))}</i>`;
+ const chart=stackChart(days.map(d=>({date:d.date,a:d.red===undefined?d.count:d.red,b:d.yellow||0})),"var(--rd)","var(--yl)"),sd=days.find(d=>d.date===chart.sel);
+ const L_=S.lessons||{hit:0,minutes:0,alerts_with_hits:0},share=t.count?Math.round(L_.alerts_with_hits/t.count*100):0,subj=S.subjects||[],smax=Math.max(1,...subj.map(x=>x.count)),r=S.records||{};
+ const mmax=Math.max(1,...(S.by_month||[]).map(m=>m.minutes));
+ let h=`<div class="av-chips">${[[7,"7 днів"],[30,"30 днів"],[90,"90 днів"]].map(([k,nm])=>`<button type="button" data-period="${k}" class="${k===n?"on":""}">${nm}</button>`).join("")}</div>`;
+ h+=`<div class="av-kpis">${kpi("Тривог",cur.count,delta(cur.count,pv&&pv.count,x=>x))}${kpi("Під тривогою",fmtS(cur.minutes),delta(cur.minutes,pv&&pv.minutes,fmtS),"t")}${kpi("Середня тривалість",cur.count?fmtS(cur.minutes/cur.count):"—","одна тривога","t")}${kpi("Нічні (22–06)",cur.night,cur.count?Math.round(cur.night/cur.count*100)+"% від усіх":"—")}</div>${pv?`<div class="sm av-cmp">Зміна — порівняно з попередніми ${n} днями</div>`:""}`;
+ h+=`<section class="av-card"><div class="av-card-head"><b>Динаміка</b><span class="av-keys"><i class="rd"></i>червоні <i class="yl"></i>жовті</span></div>${chart.svg}<div class="av-readout"><b>${dayLabel(chart.sel)}</b><span>${sd.count?`${sd.count} ${alWord(sd.count)} · ${fmt(sd.minutes)}${sd.night?" · нічних "+sd.night:""}`:"тривог не було"}</span></div></section>`;
+ const hrs=(S.hours&&S.hours[String(n)])||S.by_hour||new Array(24).fill(0),total=hrs.reduce((q,x)=>q+x,0),nightShare=total?Math.round((hrs.slice(22).reduce((q,x)=>q+x,0)+hrs.slice(0,6).reduce((q,x)=>q+x,0))/total*100):0;
+ h+=`<section class="av-card"><div class="av-card-head"><b>Година доби</b><span>початок тривоги</span></div><div class="av-clock">${clockRing(hrs)}<div class="av-clock-side"><div><b>${total}</b><span>${alWord(total)} за ${n} днів</span></div><div><b>${nightShare}%</b><span>припали на ніч</span></div></div></div></section>`;
+ if(S.week&&S.week.length)h+=`<section class="av-card"><div class="av-card-head"><b>Останні 7 днів</b><span>по годинах</span></div>${weekStrip(S)}</section>`;
+ h+=`<section class="av-card"><div class="av-card-head"><b>Вплив на навчання</b><span>за весь період</span></div>${L_.hit?`<div class="av-big"><b>${L_.hit}</b><span>${lessonWord(L_.hit)} перервано · втрачено ${fmt(L_.minutes)}</span></div><div class="av-prog"><i style="width:${share}%"></i></div><div class="sm" style="margin:6px 0 14px">${share}% тривог (${L_.alerts_with_hits} з ${t.count}) припали на час уроків</div>${subj.map(x=>`<div class="av-hbar"><span>${esc(x.name)}</span><div><i style="width:${Math.round(x.count/smax*100)}%"></i></div><b>${x.count}</b></div>`).join("")}`:`<div class="sm">Тривоги поки не перервали жодного уроку.</div>`}</section>`;
+ if(S.records)h+=`<section class="av-card"><div class="av-card-head"><b>Рекорди</b></div><div class="av-recs">${r.longest?kpi("Найдовша тривога",fmtS(r.longest.minutes),fd(r.longest.start.slice(0,10))+"."+r.longest.start.slice(0,4)):""}${r.calm_longest_hours!==null?kpi("Найдовша тиша",hrsLabel(r.calm_longest_hours),"між тривогами"):""}${r.busiest_day?kpi("Найгарячіший день",r.busiest_day.count+" "+alWord(r.busiest_day.count),dayLabel(r.busiest_day.date)):""}${kpi("Зараз без тривог",st.alert.active?"триває":(r.calm_current_hours!==null?hrsLabel(r.calm_current_hours):"—"),st.alert.active?"йде тривога":"від останньої")}</div></section>`;
+ h+=`<section class="av-card"><div class="av-card-head"><b>По місяцях</b></div>${(S.by_month||[]).map(m=>`<div class="av-hbar wide"><span>${monthLabel(m.month)}</span><div><i style="width:${Math.max(3,Math.round(m.minutes/mmax*100))}%"></i></div><b>${m.count}</b><small>${m.lessons_hit?"−"+m.lessons_hit+" "+lessonWord(m.lessons_hit):"уроки цілі"}</small></div>`).join("")}</section>`;
+ return h+(S.hours&&S.week&&S.records?"":`<div class="av-card sm">Бот на сервері ще оновлюється: частина графіків з'явиться за кілька хвилин. Закрийте і відкрийте застосунок пізніше.</div>`)+`<div class="sm av-note">Хибні тривоги не враховуються (${t.false}). Дані за останні 12 місяців${t.since?", журнал веде облік з "+fd(t.since)+"."+t.since.slice(0,4):""}. Натисніть на стовпчик, щоб побачити день.</div>`}
+
+const safeView=(fn)=>{try{return fn()}catch(e){console.error(e);return `<div class="av-empty">Не вдалося показати цей розділ. Спробуйте закрити й відкрити застосунок пізніше.<br><small>${esc(String(e&&e.message||e).slice(0,120))}</small></div>`}};
+function alr(){
+ const a=st.alert;
+ let h=`<main class="alerts-page"><div class="top"><div><h1>Тривоги</h1><small>${esc(a.region)}</small></div></div><div id="alert-offline" class="box sm" ${offline?"":"hidden"}>Немає зв'язку з ботом. Дані можуть бути застарілими.</div>`;
+ h+=`<nav class="av-seg" role="tablist">${[["now","Зараз"],["hist","Історія"],["stats","Статистика"]].map(([k,nm])=>`<button type="button" role="tab" data-aview="${k}" aria-selected="${k===alertView}" class="${k===alertView?"on":""}">${nm}</button>`).join("")}</nav>`;
+ if(alertView==="now")h+=`<div id="av-hero-wrap">${heroHtml()}</div><div id="av-today-wrap">${todayHtml()}</div>${airMap()}`;
+ else if(alertView==="hist")h+=safeView(()=>histToolbar()+`<div id="av-history">${historyHtml()}</div>`+(admin?histAdminTools():""));
+ else h+=safeView(statsViewHtml);
+ return h+`</main>`}
+
+/* ===== Адмінка: користувачі, запуски бота, розсилка ===== */
+async function loadAdminUsers(){try{adminUsers=await get("/api/admin/users")}catch(e){adminUsers=null}}
+function usersFold(){
+ const U_=adminUsers,head=m=>`<details class="admin-fold"><summary>Користувачі та запуски<span class="fold-meta">${m}</span></summary><div class="admin-fold-body">`;
+ if(!U_)return head("не завантажено")+`<div class="box sm">Не вдалося завантажити статистику користувачів.</div></div></details>`;
+ const t=U_.stats.totals,days=U_.stats.by_day,chart=stackChart(days.map(d=>({date:d.date,a:d.new,b:d.starts-d.new})),"var(--ac)","color-mix(in srgb,var(--ac) 38%,transparent)"),sd=days.find(d=>d.date===chart.sel);
+ let h=head(`+${t.new_7} за 7 дн.`);
+ h+=`<div class="av-kpis">${kpi("Запустили бота",t.started,"унікальних користувачів")}${kpi("Нові за 7 днів",t.new_7,`${t.starts_7} запусків усього`)}${kpi("Нові за 30 днів",t.new_30,`${t.starts_30} запусків усього`)}${kpi("Заблокували бота",t.blocked,`доступні для ЛС: ${t.reachable}`)}</div>`;
+ h+=`<section class="av-card"><div class="av-card-head"><b>Запуски по днях</b><span class="av-keys"><i class="ac"></i>нові <i class="ac2"></i>повторні</span></div>${chart.svg}<div class="av-readout"><b>${dayLabel(chart.sel)}</b><span>${sd.starts?`${sd.starts} ${startWord(sd.starts)}, нових: ${sd.new}`:"запусків не було"}</span></div></section>`;
+ h+=`<div class="av-card-head" style="margin:14px 2px 8px"><b>Останні запуски</b></div>`+(U_.stats.recent.length?`<div class="av-list">${U_.stats.recent.map(x=>`<div class="av-row"><div class="av-row-main"><b>${esc(x.name)}${x.username?` <small style="font-weight:500;color:var(--hint)">@${esc(x.username)}</small>`:""}</b><span>${fd(x.at.slice(0,10))} о ${x.at.slice(11,16)}</span></div><div class="av-row-side">${x.new?`<b style="color:var(--ok)">новий</b>`:`<span style="color:var(--hint)">повторно</span>`}</div></div>`).join("")}</div>`:`<div class="box sm">Запусків поки немає. Статистика збирається з моменту оновлення.</div>`);
+ return h+`<div class="sm" style="margin:10px 2px 0">Рахуються натискання Start у чаті з ботом. Користувачі, які лише відкривали застосунок, додані в реєстр, але можуть не отримувати ЛС.</div></div></details>`}
+function broadcastFold(){
+ const aud=adminUsers?adminUsers.audience:{all:0,subscribers:0},hist=adminUsers?adminUsers.broadcasts:[];
+ return `<details class="admin-fold"><summary>Розсилка в ЛС<span class="fold-meta">${aud.all} отримувачів</span></summary><div class="admin-fold-body"><label for="bc-text">Текст повідомлення</label><textarea id="bc-text" rows="5" maxlength="3500" placeholder="Що потрібно повідомити всім, хто запускав бота"></textarea><div class="sm" id="bc-count" style="margin:-4px 2px 10px;text-align:right">0 / 3500</div><label>Кому</label>${appChoice("bc-aud",[["all",`Усі, кому можна написати (${aud.all})`],["subscribers",`Лише підписники сповіщень (${aud.subscribers})`]],"all")}<label class="box hl av-switch" style="margin-top:12px"><span><b>Кнопка «Відкрити застосунок»</b><span class="sm" style="display:block;font-weight:400">Під повідомленням</span></span><input type="checkbox" class="av-sw" id="bc-btn" checked></label><div class="two" style="margin-top:12px"><button type="button" class="b2" id="bc-test">Тест собі</button><button type="button" class="go" id="bc-send" style="margin:0">Надіслати</button></div>${hist.length?`<div class="av-card-head" style="margin:16px 2px 8px"><b>Останні розсилки</b></div><div class="av-list">${hist.map(x=>`<div class="av-row"><div class="av-row-main"><b>${esc(x.text.length>46?x.text.slice(0,46)+"…":x.text)}</b><span>${fd(x.time.slice(0,10))} о ${x.time.slice(11,16)} · ${x.audience==="all"?"усім":"підписникам"}</span></div><div class="av-row-side"><b>${x.sent}/${x.total}</b>${x.blocked?`<span style="color:var(--rd)">−${x.blocked}</span>`:""}</div></div>`).join("")}</div>`:""}<div class="sm" style="margin:10px 2px 0">Повідомлення надсилається як є, без форматування. Хто не натискав Start або заблокував бота, не отримає його, а бот запам'ятає це і більше не писатиме.</div></div></details>`}
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="bc-text"){const c=$("bc-count");if(c)c.textContent=e.target.value.length+" / 3500"}});
+
+/* ===== Світло: графіки відключень (ДПЕМ «Атомсервіс») ===== */
+let power=null,powerDay=null,powerQueue=null;
+try{powerQueue=localStorage.getItem("power_queue")}catch(e){}
+async function loadPower(){try{power=await get("/api/power")}catch(e){if(!power||power.error)power={error:true}}}
+async function refreshPower(){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const r=await fetch(API+"/api/admin/power/refresh",{method:"POST",headers:hdr(),body:"{}",signal:controller.signal});let data={};try{data=await r.json()}catch(e){}if(!r.ok)throw{status:r.status,reason:data.reason};return data}finally{clearTimeout(timer)}}
+const pwDur=v=>v.reduce((q,[a,b])=>q+b-a,0),pwRange=([a,b])=>`${hmm(a)}–${hmm(b)}`;
+/* Режим за вказівкою Укренерго: пізніший рядок перекриває ранній. Де "без обмежень" - відключення за графіком не діють, лише можливі. */
+const pwLevelAt=(lv,t)=>{let r=null;for(const l of lv||[])if(t>=l.s&&t<l.e)r=l;return r};
+function pwSegs(v,lv){const out=[];
+ v.forEach(([a,b])=>{const pts=new Set([a,b]);(lv||[]).forEach(l=>{if(l.s>a&&l.s<b)pts.add(l.s);if(l.e>a&&l.e<b)pts.add(l.e)});
+  const c=[...pts].sort((x,y)=>x-y);
+  for(let i=0;i<c.length-1;i++){const m=pwLevelAt(lv,(c[i]+c[i+1])/2);if(m&&Number(m.n)===0)continue;const st="act",last=out[out.length-1];
+   if(last&&last.st===st&&last.b===c[i])last.b=c[i+1];else out.push({a:c[i],b:c[i+1],st})}});
+ return out}
+const pwSum=(g,st)=>g.filter(x=>x.st===st).reduce((q,x)=>q+x.b-x.a,0);
+const pwSegTrack=g=>g.map(x=>`<i class="${x.st==="pos"?"pos":"rd"}" style="${posStyle(x.a,x.b)}"></i>`).join("");
+const pwDayLabel=(d,t)=>d===t?"Сьогодні":d===iso(new Date(U(t).getTime()+D))?"Завтра":`${DN[wd(U(d))]} ${fd(d)}`;
+const pwWord=n=>n%10===1&&n%100!==11?"відключення":"відключень";
+function pwHero(q,day,D_,today){
+ const g=pwSegs(D_.queues[q]||[],D_.levels),act=g.filter(x=>x.st==="act"),pos=g.filter(x=>x.st==="pos"),ta=pwSum(g,"act"),tp=pwSum(g,"pos");
+ const now=kyiv(),cur=now.getUTCHours()*60+now.getUTCMinutes(),list=a=>a.slice(0,3).map(x=>pwRange([x.a,x.b])).join(", ");
+ const foot=`<div class="av-hero-foot"><span>Черга ${esc(q)}</span><span>${ta&&tp?`Без світла: ${fmt(ta)} · можливо ще ${fmt(tp)}`:ta?`Без світла за графіком: ${fmt(ta)}`:tp?`Можливі відключення: ${fmt(tp)}`:"Без відключень"}</span></div>`;
+ const box=(c,kick,title,sub)=>`<section class="av-hero ${c}"><div class="av-hero-body"><span class="av-dot"></span><div><div class="av-kicker">${kick}</div><div class="av-title">${title}</div><div class="av-sub">${sub}</div></div></div>${foot}</section>`;
+ const free="Обмежень немає — відключень за графіком немає";
+ if(day!==today){
+  if(act.length)return box("yl",pwDayLabel(day,today),`${act.length} ${pwWord(act.length)}`,list(act)+(pos.length?` · можливі: ${list(pos)}`:""));
+  if(pos.length)return box("ok",pwDayLabel(day,today),"Графік не діє",free);
+  return box("ok",pwDayLabel(day,today),"Відключень немає","На цей день світло за графіком не вимикають")}
+ const inAct=act.find(x=>cur>=x.a&&cur<x.b),inPos=(D_.levels||[]).some(l=>Number(l.n)===0&&cur>=l.s&&cur<l.e),nextAct=act.find(x=>x.a>cur),nextPos=(D_.levels||[]).some(l=>Number(l.n)===0&&l.s>cur);
+ if(inAct)return box("rd","Зараз за графіком","Світла немає",`До ${hmm(inAct.b)} · ще ${fmt(inAct.b-cur)}`);
+ if(inPos)return box("ok","Графік не діє","Світло є",free);
+ if(nextAct)return box("ok","Зараз","Світло є",`Наступне відключення о ${hmm(nextAct.a)} · через ${fmt(nextAct.a-cur)}`+(pos.length?` · можливі: ${list(pos)}`:""));
+ if(nextPos)return box("ok","Графік не діє","Світло є",free);
+ return box("ok","Зараз","Світло є",g.length?"Відключень за графіком на сьогодні більше немає":"На сьогодні відключень не заплановано")}
+function pwView(){
+ const P=power;
+ let h=`<main class="alerts-page"><div class="top"><div><h1>Світло</h1><small>ДПЕМ «Атомсервіс» · графіки відключень</small></div></div>`;
+ h+=`<p class="pw-lead">Оберіть свою чергу — тут видно час і тривалість відключень.</p>`;
+ if(!P)return h+`<div class="av-empty">Завантажуємо графік…</div></main>`;
+ if(P.error&&!P.queues)return h+`<div class="av-empty">Не вдалося завантажити графік. Спробуйте пізніше.</div></main>`;
+ if(!P.enabled)return h+`<div class="av-empty">Графіки відключень вимкнено адміністратором.</div></main>`;
+ const S=P.snapshot,link=`<a href="${esc(P.source)}" target="_blank" rel="noopener noreferrer">info.dpem.mk.ua ↗</a>`;
+ if(!S||!Object.keys(S.days).length)return h+`<div class="av-empty">Графік на сайті ДПЕМ поки не опубліковано.<br><br>${link}</div></main>`;
+ const dates=Object.keys(S.days).sort(),today=iso(kyiv());
+ const day=dates.includes(powerDay)?powerDay:(dates.includes(today)?today:(dates.find(d=>d>today)||dates[dates.length-1]));
+ const q=P.queues.includes(powerQueue)?powerQueue:P.queues[0],D_=S.days[day],mine=D_.queues[q]||[],segs=pwSegs(mine,D_.levels),actv=segs.filter(x=>x.st==="act");
+ if(P.stale)h+=`<div class="av-stale" style="margin:0 0 12px">⚠️ Графік не оновлювався вже ${P.stale_minutes} хв<small>Дані з сайту ДПЕМ можуть бути неактуальними.</small></div>`;
+  if(dates.length>1)h+=`<div class="pw-heading"><b>День</b><span>оберіть дату графіка</span></div><div class="av-chips">${dates.map(d=>`<button type="button" data-pday="${d}" class="${d===day?"on":""}">${pwDayLabel(d,today)}</button>`).join("")}</div>`;
+  h+=`<details class="av-card pw-selector"><summary><span><small>ВАША ЧЕРГА</small><strong>${esc(q)}</strong></span><span class="pw-change">Змінити <i>⌄</i></span></summary><div class="pw-grid">${P.queues.map(x=>`<button type="button" class="pw-q${x===q?" on":""}" data-pq="${esc(x)}" aria-pressed="${x===q}">${esc(x)}</button>`).join("")}</div></details>`;
+  h+=`<div class="pw-heading"><b>Стан за графіком</b><span>${day===today?"сьогодні":fd(day)}</span></div>`;
+  h+=pwHero(q,day,D_,today);
+ const dl=((st.days&&st.days[day]&&st.days[day].lessons)||[]).filter(l=>!l.cancelled&&l.start&&l.end),cur=(()=>{const n=kyiv();return n.getUTCHours()*60+n.getUTCMinutes()})();
+ const hit=dl.filter(l=>actv.some(x=>mins(l.start)<x.b&&x.a<mins(F(l))));
+  h+=`<section class="av-card"><div class="av-card-head"><b>Графік на день</b><span>черга ${esc(q)}</span></div><div class="sm pw-timeline-hint">Синя позначка — уроки · червона — без світла</div><div class="av-24-track">${dl.map(l=>`<i class="ls" style="${posStyle(mins(l.start),mins(F(l)))}"></i>`).join("")}${pwSegTrack(segs)}${day===today?`<i class="now" style="left:${(cur/14.4).toFixed(2)}%"></i>`:""}</div>${TICKS}<div class="av-legend"><span><i class="rd"></i>немає світла</span>${segs.some(x=>x.st==="pos")?`<span><i class="pos"></i>можливі (графік не діє)</span>`:""}${dl.length?`<span><i class="ls"></i>уроки</span>`:""}${day===today?`<span><i class="nw"></i>зараз</span>`:""}</div>`;
+ h+=segs.length?`<div class="av-list" style="margin-top:14px">${segs.map(x=>`<div class="av-row${x.st==="pos"?" is-pos":""}"><i class="av-bar ${x.st==="pos"?"pos":"rd"}"></i><div class="av-row-main"><b>${hmm(x.a)} – ${hmm(x.b)}</b><span>${x.st==="pos"?`${fmt(x.b-x.a)} · можливе відключення, якщо обмеження введуть знову`:`${fmt(x.b-x.a)} без світла`}</span></div></div>`).join("")}</div>`:`<div class="sm" style="margin-top:12px">За графіком на цей день відключень для черги ${esc(q)} немає.</div>`;
+ if(hit.length)h+=`<div class="pw-hit">⚠️ Збігається з уроками: ${hit.map(l=>`${l.number}-й ${esc(l.name)}`).join(", ")}</div>`;
+ h+=`</section>`;
+  if((D_.levels||[]).length)h+=`<details class="av-card pw-extra"><summary>Деталі обмежень Укренерго<span>Пояснення графіка</span></summary><div class="pw-extra-body"><div class="av-24-track sm">${D_.levels.map(l=>`<i class="${l.n===0?"lv0":l.n?"lv1":"lvx"}" style="${posStyle(l.s,l.e)}"></i>`).join("")}</div>${TICKS}<div class="pw-levels">${D_.levels.map(l=>`<div><b>${hmm(l.s)}–${l.e>=1440?"окремої команди":hmm(l.e)}</b><span>${esc(l.text)}</span></div>`).join("")}</div><div class="av-legend"><span><i class="yl"></i>обмеження діють</span><span><i class="ok"></i>без обмежень</span></div><div class="sm" style="margin-top:8px">Планові відключення діють лише в години обмежень.</div></div></details>`;
+  h+=`<details class="av-card pw-extra"><summary>Графіки інших черг<span>${P.queues.length} черг</span></summary><div class="pw-extra-body"><div class="av-week-axis" style="grid-template-columns:42px 1fr"><span></span>${TICKS}</div>${P.queues.map(x=>`<button type="button" class="pw-row${x===q?" on":""}" data-pq="${esc(x)}"><b>${esc(x)}</b><div class="av-24-track sm">${pwSegTrack(pwSegs(D_.queues[x]||[],D_.levels))}</div></button>`).join("")}</div></details>`;
+ const pub=S.published?`Опубліковано на сайті ${fd(S.published.slice(0,10))} о ${S.published.slice(11,16)}`:"",ago=P.fetched?Math.floor((Date.now()-Date.parse(P.fetched))/6e4):null;
+ h+=`<div class="sm av-note">${pub}${ago!==null?` · перевірено ${ago<1?"щойно":ago<60?ago+" хв тому":Math.floor(ago/60)+" год тому"}`:""}<br>Джерело: ${link}. Графік може змінюватись протягом доби.</div>`;
+ if(admin)h+=`<section class="av-card" style="margin-top:12px"><div class="av-card-head"><b>Керування</b><span>для адмінів</span></div><label class="av-switch"><span><b>Повідомляти в чат про зміни</b><span class="sm">Коли графік на сайті ДПЕМ змінюється</span></span><input type="checkbox" class="av-sw" id="pw-notify" ${st.settings&&st.settings.power_notify===false?"":"checked"}></label><button type="button" class="av-btn" id="pw-refresh">Оновити зараз</button>${P.last_error?`<div class="sm" style="margin-top:8px;color:var(--rd)">Остання помилка: ${esc(P.last_error)}</div>`:""}${S.warnings&&S.warnings.length?`<div class="sm" style="margin-top:8px">Зауваження до даних сайту:<br>${S.warnings.map(esc).join("<br>")}</div>`:""}</section>`;
+ return h+`</main>`}
+
+function clearMonthsBlock(){const ms=st.alert.months||[];
+ return `<details class="admin-fold" style="margin-top:14px"><summary>Очищення історії<span class="fold-meta">${ms.length?ms.length+" міс.":"записів немає"}</span></summary><div class="admin-fold-body">${ms.length?ms.map(m=>`<div class="box hl"><div><b>${monthLabel(m.month)}</b><span class="sm">${m.count} ${recWord(m.count)}</span></div><button type="button" class="b2 rd" data-clear-month="${m.month}">Очистити</button></div>`).join(""):`<div class="box sm">Історія порожня</div>`}</div></details>`}
+function notifyCard(){
+ if(!tg||!tg.initData||st.err||st.maintenance)return "";
+ const row=(t,title,hint)=>`<label class="av-switch"><span><b>${title}</b><span class="sm">${hint}</span></span><input type="checkbox" class="av-sw" data-sub="${t}" ${mySub.includes(t)?"checked":""}></label>`;
+ return `<section class="av-card profile-notifications"><div class="av-card-head"><b>Особисті сповіщення</b><span>у чаті з ботом</span></div>${row("alerts","Тривоги та відбій","Одразу, цілодобово")}${row("changes","Зміни в розкладі","Коли змінюється розклад")}<div class="sm profile-note">Щоб бот міг вам писати, натисніть Start у чаті з ботом.</div></section>`}
+function profilePage(){
+ const today=iso(kyiv()),holidays=(st.holidays||[]).filter(x=>x.to>=today).sort((a,b)=>a.from.localeCompare(b.from)).slice(0,6),dark=effectiveTheme()==="dark";
+ let h=`<main class="profile-page"><div class="top"><div><h1>Профіль</h1><small>Особисті налаштування</small></div></div>`;
+ h+=`<section class="profile-theme"><div class="profile-theme-copy"><b>Оформлення</b><span>Синхронізовано з Telegram · ${dark?"темна":"світла"} тема</span></div><span class="profile-theme-state" aria-hidden="true">${dark?"🌙":"☀️"}</span></section>`;
+ h+=notifyCard()||`<section class="av-card profile-notifications"><div class="av-card-head"><b>Особисті сповіщення</b></div><div class="sm">Керуйте сповіщеннями, відкривши застосунок у Telegram.</div></section>`;
+ h+=`<div class="profile-section-title"><b>Канікули</b><span>Найближчі дати</span></div>`;
+ h+=holidays.length?holidays.map(x=>{const active=x.from<=today,d=Math.max(0,Math.ceil((U(x.from)-U(today))/D));return `<div class="profile-holiday"><b>${active?"🌴 ":""}${esc(x.title)}${active?" · тривають":""}</b><span>${fd(x.from)} – ${fd(x.to)}${active?"":` · через ${d} дн.`}</span></div>`}).join(""):`<div class="profile-empty">Найближчі канікули ще не додано.</div>`;
+ return h+`</main>`}
+async function setSubscription(){
+ if(subBusy)return;subBusy=true;
+ const boxes=[...document.querySelectorAll("[data-sub]")];boxes.forEach(x=>x.disabled=true);
+ const topics=boxes.filter(x=>x.checked).map(x=>x.dataset.sub);
+ try{
+  if(topics.length&&!subAskedWrite&&tg&&tg.requestWriteAccess&&tg.isVersionAtLeast&&tg.isVersionAtLeast("6.9")){subAskedWrite=true;await new Promise(r=>{try{tg.requestWriteAccess(()=>r())}catch(e){r()}setTimeout(r,5000)})}
+  const r=await post("/api/subscribe",{topics});mySub=r.topics;toast(topics.length?"Сповіщення увімкнено":"Сповіщення вимкнено")
+ }catch(x){
+  boxes.forEach(b=>b.checked=mySub.includes(b.dataset.sub));
+  if(x===409){sheet(`<h3 style="margin:0 0 6px;font-size:20px">Спочатку запустіть бота</h3><div class="sm" style="margin-bottom:12px">Telegram дозволяє боту писати вам лише після того, як ви натиснули Start у чаті з ним. Відкрийте чат, натисніть Start і поверніться сюди.</div>${botUsername?'<button class="go" id="open-bot">Відкрити чат з ботом</button>':""}`);if(botUsername)$("open-bot").onclick=()=>{try{tg.openTelegramLink("https://t.me/"+botUsername)}catch(e){window.open("https://t.me/"+botUsername)}closeSheet()}}
+  else toast("Не вдалося змінити сповіщення. Спробуйте ще раз")
+ }finally{boxes.forEach(x=>x.disabled=false);subBusy=false}
+}
+function openAlertSheet(entry){
+ const hm=d=>String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0"),now=kyiv(),ago=new Date(now.getTime()-3e6);
+ const isNew=!entry,e0=entry||{start:iso(ago)+"T"+hm(ago),end:iso(now)+"T"+hm(now),level:"red",is_false:false};
+ const ongoing=!isNew&&!e0.end&&st.alert.active,endV=e0.end||(iso(now)+"T"+hm(now));
+ sheet(`<h3 style="margin:0 0 4px;font-size:20px">${isNew?"Додати запис тривоги":"Запис тривоги"}</h3><div class="sm" style="margin-bottom:12px">${isNew?"Для тривоги, яку бот не зафіксував (наприклад, через простій). Час за Києвом.":"Час вказується за Києвом."}</div><label>Початок</label><div class="two"><input type="date" id="al-sd" value="${e0.start.slice(0,10)}"><div>${timeControl("al-st",e0.start.slice(11,16))}</div></div>${ongoing?`<div class="box sm">Тривога триває. Кінець проставиться автоматично після відбою.</div>`:`<label>Кінець</label><div class="two"><input type="date" id="al-ed" value="${endV.slice(0,10)}"><div>${timeControl("al-et",endV.slice(11,16))}</div></div>`}<label>Рівень</label>${appChoice("al-level",[["red","Червоний"],["yellow","Жовтий"]],e0.level||"red")}<label class="box hl" style="color:var(--tx);font-size:14px;text-transform:none;letter-spacing:0;margin:0 0 4px"><span>Хибна тривога<span class="sm" style="display:block;font-weight:400">Не враховується в статистиці за день</span></span><input type="checkbox" id="al-false" ${e0.is_false?"checked":""} style="width:22px;height:22px;margin:0"></label><button class="go" id="al-save">${isNew?"Додати":"Зберегти"}</button>${isNew?"":`<button class="go" id="al-del" style="background:var(--card);color:var(--rd)" ${ongoing?"disabled":""}>Видалити запис</button>`}`);
+ $("al-save").onclick=()=>{const sd=$("al-sd").value,stv=$("al-st").value,body={start:`${sd} ${stv}`,level:$("al-level").value||"red",is_false:$("al-false").checked};
+  if(!sd||!stv)return toast("Вкажіть початок");
+  if(!ongoing){const ed=$("al-ed").value,etv=$("al-et").value;if(!ed||!etv)return toast("Вкажіть кінець");body.end=`${ed} ${etv}`;if(body.end<body.start)return toast("Кінець має бути не раніше початку")}
+  closeSheet();act(()=>post(isNew?"/api/admin/alert/add":"/api/admin/alert/edit",isNew?body:{id:entry.id,...body}),isNew?"Запис додано":"Запис оновлено")};
+ if(!isNew)$("al-del").onclick=async()=>{if(ongoing||actBusy)return;if(!await askConfirm("Видалити цей запис із історії тривог?"))return;closeSheet();act(()=>post("/api/admin/alert/delete",{id:entry.id}),"Запис видалено")}
+}
+
+async function load(){
+ const now=kyiv();let base=new Date(mon(now).getTime()+(wd(now)>4?7*D:0)+off*7*D);
+ try{st=await get(`/api/state?from=${iso(base)}&days=7`);offline=false;if(st.maintenance)return;st.base=iso(base);try{localStorage.setItem("cache",JSON.stringify(st))}catch(e){}}
+ catch(e){try{st=JSON.parse(localStorage.getItem("cache")||"null")}catch(_){st=null}offline=!!st;if(!st){st={err:true}}}
+ if(!sel||!st.days||!st.days[sel])sel=st.base&&(wd(now)>4||off)?st.base:iso(now);
+ if(st.days&&!st.days[sel])sel=st.base;
+}
+let mySub=[],botUsername=null,alertStats=null,statsOpen=false,subBusy=false,subAskedWrite=false;
+async function loadAdmin(){try{const me=await get("/api/me");admin=!!me.admin;mySub=me.subscription||[];botUsername=me.bot_username||null}catch(e){admin=false}}
+async function loadAlertStats(){try{alertStats=await get("/api/alert_stats")}catch(e){alertStats=null}}
+async function loadActivity(){try{adminActivity=await get("/api/admin/activity")}catch(e){adminActivity=null}}
+async function pingActivity(){if(!tg||!tg.initData)return;try{await post("/api/activity",{page:admin&&tab==="adm"?"adm":tab})}catch(e){}}
+async function loadAdminDay(){adminDate=adminDate||iso(kyiv());try{adminDay=(await get(`/api/state?from=${adminDate}&days=1`)).days[adminDate]}catch(e){adminDay=null}try{adminOv=await get("/api/admin/overview")}catch(e){adminOv=null}}
+function askConfirm(msg){return new Promise(res=>{try{if(tg&&tg.showConfirm&&tg.isVersionAtLeast&&tg.isVersionAtLeast("6.2")){tg.showConfirm(msg,ok=>res(!!ok));return}}catch(e){}res(window.confirm(msg))})}
+let actBusy=false;
+const act=async(fn,ok)=>{if(actBusy)return;actBusy=true;try{await fn();toast(typeof ok==="function"?ok():ok);await load();if(tab==="al")await loadAlertStats();if(tab==="adm"){await loadAdminDay();await loadAdminUsers()}render()}catch(x){toast("Помилка: "+(x===403?"немає прав":x===409?"натисніть Start у чаті з ботом, щоб він міг вам писати":x===400?"перевірте дані (кінець не раніше початку, початок не в майбутньому, поточну тривогу не змінити)":"спробуйте ще раз"))}finally{actBusy=false}};
+const undo=c=>c.kind==="cancel"?post("/api/admin/cancel",{date:c.date,number:c.number,subgroup:c.subgroup,cancel:false}):c.kind==="groupremote"?post("/api/admin/remote",{date:c.date,number:c.number,subgroup:c.subgroup,value:false}):c.kind==="time"?post("/api/admin/time",{date:c.date,number:c.number,clear:true}):c.kind==="early"?post("/api/admin/endnow",{date:c.date,number:c.number,clear:true}):c.kind==="inperson"?post("/api/admin/inperson",{date:c.date,number:c.number,value:false}):c.kind==="renumber"?post("/api/admin/renumber",{date:c.date,reset:true}):post("/api/admin/lesson",{date:c.date,number:c.number,remove:true});
+
+function banner(){const a=st.alert;if(a.stale)return `<button class="ban rd" data-go="al">⚠️ Дані про тривоги застарілі<span>${a.stale_minutes} хв</span></button>`;return `<button class="ban ${a.active?cls(a):""}" data-go="al">${a.active?"🚨 "+lvl(a):"🟢 Тривоги немає"}<span>${a.active&&since(a)!==null?dur(since(a)):"Детальніше"}</span></button>`}
+function ticker(text=st.settings?.ticker_text){if(!text)return "";const safe=esc(text),item=`<span class="ticker-item"><b class="ticker-label">ОГОЛОШЕННЯ</b><span class="ticker-message">${safe}</span></span>`;return `<aside class="ticker" role="status"><div class="ticker-window"><div class="ticker-track">${item}${item.replace('class="ticker-item"','class="ticker-item" aria-hidden="true"')}</div></div></aside>`}
+let tickerText=null;
+function syncTicker(text){text=text||"";if(text===tickerText)return;tickerText=text;const slot=$("ticker-slot");if(!slot)return;slot.innerHTML=ticker(text);prepareTicker()}
+function prepareTicker(){document.querySelectorAll(".ticker").forEach(el=>{const track=el.querySelector(".ticker-track"),item=track?.querySelector(".ticker-item");if(!track||!item)return;track.style.animationDuration=`${Math.max(12,Math.min(45,item.scrollWidth/45))}s`})}
+function mergeGroupLessons(items){const out=[],byKey=new Map;for(const lesson of items){if(!lesson.subgroup){out.push(lesson);continue}const key=`${lesson.number}|${lesson.name}`;let merged=byKey.get(key);if(!merged){merged={...lesson,subgroup:null,groups:[]};byKey.set(key,merged);out.push(merged)}merged.groups.push({subgroup:lesson.subgroup,label:lesson.subgroup_label||lesson.subgroup,cancelled:lesson.cancelled,remote:lesson.remote,in_person:lesson.in_person})}for(const lesson of out)if(lesson.groups){lesson.cancelled=lesson.groups.every(group=>group.cancelled);lesson.remote=lesson.groups.every(group=>group.remote)}return out}
+function subgroupStatus(lesson,school){if(!lesson.groups||!lesson.groups.some(group=>group.cancelled||group.remote||group.in_person))return "";return lesson.groups.map(group=>`${group.label}: ${group.cancelled?"Класрум":group.in_person?"очно":group.remote||school===false?"дистанційно":"очно"}`).join(" · ")}
+function adminLessonRows(items,school){return mergeGroupLessons(items).map(lesson=>{const status=lesson.groups?lesson.groups.map(group=>`${group.label}: ${group.cancelled?"Класрум":group.in_person?"очно":group.remote?"дистанційно":school===false?"дист. день":"очно"}`).join(" · "):`${lesson.start}–${E(lesson)}${lesson.extra?", додатковий":""}${lesson.remote?", дист.":""}${lesson.early_end?`, завершено о ${lesson.early_end}`:""}${lesson.cancelled?", скасовано":""}`;return `<button class="box hl" data-al="${lesson.number}" style="width:100%;text-align:left"><div><b${lesson.cancelled?' style="text-decoration:line-through"':""}>${lesson.number}. ${esc(lesson.name)}</b><span class="sm">${lesson.start}–${E(lesson)}${lesson.extra?", додатковий":""}${lesson.groups?`, ${esc(status)}`:`${lesson.remote?", дист.":""}${lesson.early_end?`, завершено о ${lesson.early_end}`:""}${lesson.cancelled?", скасовано":""}`}</span></div><span class="sm">${lesson.groups?"Групи · Дії ›":"Дії ›"}</span></button>`}).join("")}
+function sch(){
+ const now=kyiv(),t=iso(now),cur=now.getUTCHours()*60+now.getUTCMinutes(),day=st.days[sel],L=mergeGroupLessons(day.lessons);
+ const days=Object.keys(st.days).slice(0,5);
+ let h=`<div class="top schedule-top"><div><h1>${wv?"Тиждень":DF[wd(U(sel))]}</h1><small>${wv?fd(days[0])+" – "+fd(days[4]):fd(sel)+"."+sel.slice(0,4)}</small></div><div style="display:flex;gap:6px"><div class="pill">${day.holiday?"🌴":day.school===false?"🏠":day.school?"🏫":""}</div><button class="pill" data-wv="${wv?0:1}">${wv?"День":"Тиждень"}</button></div></div>`;
+ if(offline)h+=`<div class="box sm">Немає зв'язку з ботом. Показано збережені дані.</div>`;
+ if(day.remote_period&&!day.holiday)h+=`<div class="box sm">🏠 ${esc(day.remote_period.title)}: усі уроки дистанційно до ${fd(day.remote_period.to)} включно</div>`;
+ if(admin&&st.settings&&st.settings.app_mode&&st.settings.app_mode!=="open")h+=`<div class="box sm" style="background:var(--yl);color:#fff">Застосунок закрито для користувачів. Ви бачите його як адміністратор і можете змінити режим у «Керуванні».</div>`;
+ h+=banner();
+ h+=`<div class="strip">${days.map(k=>`<button data-d="${k}" class="${k===sel?"sel ":""}${k===t?"tod ":""}${st.days[k].holiday?"hol":""}"><b>${DN[wd(U(k))]}</b><span>${+k.slice(8)}</span></button>`).join("")}</div>`;
+  if(wv){const period=wd(now)>4?"Найближчий тиждень":"Поточний тиждень";h+=`<div class="nav"><button data-w="-1">‹ Минулий</button>${off===0?`<span class="nav-current">${period}</span>`:`<button data-w="0">${period}</button>`}<button data-w="1">Наступний ›</button></div>`}
+  else {const todayInView=!!st.days[t],returnNeeded=todayInView?sel!==t:off!==0,label=todayInView?"Сьогодні":wd(now)>4?"Найближчий тиждень":"Поточний тиждень";h+=`<div class="nav">${returnNeeded?`<button data-w="0">↩ ${label}</button>`:`<span class="nav-current">${label}</span>`}</div>`}
+ if(wv)return h+wkv();
+ const isT=sel===t,live=L.filter(l=>!l.cancelled),c=isT&&live.find(l=>cur>=mins(l.start)&&cur<mins(F(l))),nx=isT&&live.find(l=>mins(l.start)>cur);
+ if(day.ended)h+=`<div class="hero hol"><div class="k">Навчальний рік завершено</div><div class="t">Уроків більше немає</div><div class="k">Розклад діяв до ${st.settings&&st.settings.schedule_end?fd(st.settings.schedule_end)+"."+st.settings.schedule_end.slice(0,4):"кінця навчання"}</div></div>`;
+ else if(day.holiday){const left=Math.round((U(day.holiday.to)-U(sel))/D)+1;h+=`<div class="hero hol"><div class="k">${esc(day.holiday.title)}</div><div class="t">Уроків немає</div><div class="k">До ${fd(day.holiday.to)} включно, залишилось днів: ${left}</div></div>`}
+ else if(!L.length)h+=`<div class="hero"><div class="t">Уроків немає</div><div class="k">${wd(U(sel))>4?"Вихідний":"Можна відпочити"}</div></div>`;
+  else if(!isT){const a=live[0],z=live[live.length-1],count=live.length===1?"1 урок":live.length<5?`${live.length} уроки`:`${live.length} уроків`;h+=a?`<div class="day-summary"><div class="day-summary-range">${a.start} – ${E(z)}</div><span class="day-summary-count">${count}</span></div>`:`<div class="hero"><div class="t">Усі уроки скасовано</div></div>`}
+ else if(c){const duration=Math.max(1,mins(F(c))-mins(c.start)),elapsed=Math.min(duration,Math.max(0,cur-mins(c.start))),remaining=duration-elapsed,p=elapsed/duration*100;h+=`<div class="hero live"><div class="k">Зараз ${c.number}-й урок${c.room?", каб. "+esc(c.room):""}</div><div class="t">${esc(c.name)}</div><div class="bar" role="progressbar" aria-label="Прогрес уроку" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"><i style="width:${p}%"></i></div><div class="m"><span>${c.start}</span><span>Залишилось ${fm(remaining)}</span><span>${F(c)}</span></div></div>`}
+ else if(nx){h+=`<div class="hero"><div class="k">${cur<mins(live[0].start)?"Уроки ще не почались":"Перерва"}</div><div class="t">${esc(nx.name)}</div><div class="k">${nx.number}-й урок о ${nx.start}${nx.room?", каб. "+esc(nx.room):""}, через ${fm(mins(nx.start)-cur)}</div></div>`}
+ else h+=`<div class="hero"><div class="t">Уроки закінчились</div></div>`;
+ h+=L.map(l=>{const k=sel+"|"+l.number,past=isT?cur>=mins(F(l)):sel<t,now_=isT&&!l.cancelled&&cur>=mins(l.start)&&cur<mins(F(l));
+  const groupsInfo=subgroupStatus(l,day.school);return `<button class="row ${l.cancelled?"cx ":""}${past?"past ":""}${now_?"now":""}" data-n="${l.number}" style="--c:${col(l.name)}"><div class="tm">${l.start}<span>${E(l)}</span></div><div class="cl"></div><div class="bd"><b>${esc(l.name)}</b><span>${l.number}-й урок${l.room?", каб. "+esc(l.room):""}${l.groups?(groupsInfo?", "+esc(groupsInfo):day.school===false?", дистанційно":""):(l.cancelled?", Google Classroom":(day.school===false||l.remote)?", дистанційно":"")}${l.early_end?`, закінчився раніше о ${l.early_end}`:""}</span></div><div class="nb">${taskBadge(k)}</div></button>`}).join("");
+ return h}
+function reportErrorButton(){return `<button type="button" class="b2" id="report-error" style="width:100%;margin:12px 0 4px">🐞 Повідомити про помилку</button>`}
+function wkv(){const t=iso(kyiv());return Object.keys(st.days).slice(0,5).map(k=>{const d=st.days[k];return `<button class="box" data-d="${k}" data-wv="0" style="width:100%;text-align:left;${k===t?"outline:2px solid var(--ac)":""}"><div class="hl"><b>${DF[wd(U(k))]}, ${fd(k)}</b><span class="sm">${d.holiday?"🌴 "+esc(d.holiday.title):d.school===false?"🏠 дистанційно":d.school?"🏫 очно":""}</span></div>${d.holiday?"":mergeGroupLessons(d.lessons).length?mergeGroupLessons(d.lessons).map(l=>`<div class="sm" style="${l.cancelled?"text-decoration:line-through":""}">${l.number}. ${esc(l.name)}, ${l.start}${l.groups?(subgroupStatus(l,d.school)?" · "+esc(subgroupStatus(l,d.school)):d.school===false?" · дистанційно":""):(l.cancelled?" · Google Classroom":(d.school===false||l.remote)?" · дистанційно":l.room?", каб. "+esc(l.room):"")}</div>`).join(""):'<div class="sm">Уроків немає</div>'}</button>`}).join("")}
+async function loadDutySchedule(){try{dutyData=await get("/api/duties");dutyError=""}catch(e){dutyData=null;dutyError=e===403?"Відкрийте застосунок у Telegram, щоб переглянути чергування.":"Не вдалося завантажити графік чергувань."}}
+function dutyPage(){
+ let h=`<main class="duty-page"><div class="top"><div><h1>Чергові</h1><small>Графік чергувань класу</small></div></div>`;
+ if(dutyError)return h+`<div class="empty">${esc(dutyError)}</div><button class="go" onclick="loadDutySchedule().then(render)">Спробувати знову</button></main>`;
+ if(!dutyData)return h+`<div class="empty">Завантажую графік…</div></main>`;
+ if(!dutyData.configured)return h+`<div class="empty">Список учнів ще не налаштовано.</div></main>`;
+ const today=iso(kyiv()),days=dutyData.days||[],todayDuty=days.find(x=>x.date===today),next=days[0];
+ const highlight=todayDuty||next;
+ if(highlight)h+=`<section class="duty-highlight"><div class="duty-highlight-head"><i></i>${todayDuty?"Сьогодні чергують":"Наступна чергова пара"}</div><div class="duty-highlight-names">${highlight.students.map(esc).join(" та ")}</div><div class="duty-highlight-date">${DF[wd(U(highlight.date))]}, ${fd(highlight.date)}${todayDuty?" · сьогодні":""}</div></section>`;
+ h+=`<div class="duty-section-title">Графік <small>${days.length} дат</small></div><div class="duty-list">`+days.map((x,i)=>`<div class="duty-row ${x.date===today?"today":""}"><div class="duty-index">${i+1}</div><div class="duty-info"><b>${DF[wd(U(x.date))]}, ${fd(x.date)}${x.date===today?" · сьогодні":""}</b><div class="duty-students">${x.students.map(n=>`<i>${esc(n)}</i>`).join("")}</div>${x.overridden?'<span>Змінено вручну</span>':""}</div>${admin?`<button class="b2" data-duty-edit="${x.date}">Змінити</button>`:""}</div>`).join("")+`</div></main>`;
+ return h
+}
+function dutyPicker(id,label,names,selected){return `<div class="duty-picker" data-picker="${id}"><label>${label}</label>${appChoice("duty-"+id,names.map(name=>[name,name]),selected,"Оберіть учня")}</div>`}
+function activityBlock(){
+ const pageNames={sch:"Розклад",dut:"Чергові",al:"Тривоги",adm:"Керування"};
+ if(!adminActivity)return `<details id="activity-section" class="admin-fold"><summary>Активність та статистика<span class="fold-meta">завантаження…</span></summary><div class="admin-fold-body"><div class="empty">Не вдалося завантажити статистику</div></div></details>`;
+ const s=adminActivity.stats,a=adminActivity.active||[];
+ let h=`<details id="activity-section" class="admin-fold"><summary>Активність та статистика<span class="fold-meta">${s.active_now} онлайн · ${s.today_unique} сьогодні · ${s.week_unique} за 7 днів</span></summary><div class="admin-fold-body"><div class="st"><div class="box"><span class="sm">Зараз онлайн</span><b>${s.active_now}</b></div><div class="box"><span class="sm">Унікальні сьогодні</span><b>${s.today_unique}</b></div><div class="box"><span class="sm">Унікальні за 7 днів</span><b>${s.week_unique}</b></div><div class="box"><span class="sm">Унікальні за 30 днів</span><b>${s.month_unique}</b></div><div class="box"><span class="sm">Сесії сьогодні</span><b>${s.today_sessions}</b></div><div class="box"><span class="sm">Перегляди сьогодні</span><b>${s.today_page_views}</b></div></div>`;
+ h+=`<div class="box"><div class="hl" style="margin-bottom:8px"><b>Зараз у застосунку</b><span class="sm">оновлення кожні 15 с</span></div>`;
+ h+=a.length?a.map(x=>`<div class="hl" style="padding:9px 0;border-top:1px solid var(--line)"><div><b>${esc(x.name)}${x.username?` <span class="sm" style="display:inline;font-weight:500">@${esc(x.username)}</span>`:""}</b><span class="sm">${pageNames[x.page]||"Застосунок"}</span></div><span class="sm">${x.seconds_ago<60?"щойно":`${Math.floor(x.seconds_ago/60)} хв тому`}</span></div>`).join(""):`<div class="sm">Зараз нікого немає</div>`;
+ const visits=adminActivity.today_visits||[];
+ h+=`</div><div class="box"><div class="hl" style="margin-bottom:8px"><b>Хто заходив сьогодні</b><span class="sm">${visits.length} сесій</span></div>`;
+ h+=visits.length?visits.map(x=>`<div class="hl" style="padding:9px 0;border-top:1px solid var(--line)"><div><b>${esc(x.name)}${x.username?` <span class="sm" style="display:inline;font-weight:500">@${esc(x.username)}</span>`:""}</b><span class="sm">${pageNames[x.page]||"Застосунок"}</span></div><span class="sm">${x.entered_at.slice(11,16)}–${x.last_seen.slice(11,16)}</span></div>`).join(""):`<div class="sm">Сьогодні ще ніхто не заходив</div>`;
+ h+=`</div><div class="box"><b style="margin-bottom:8px">Відвідування розділів сьогодні</b>`+Object.entries(pageNames).filter(([k])=>k!=="dut").map(([k,n])=>`<div class="hl" style="padding:5px 0"><span class="sm">${n}</span><span>${s.today_views?.[k]||0}</span></div>`).join("")+`<div class="sm" style="margin-top:8px">Статистика зберігається до 30 днів</div></div></div></details>`;
+ return h
+}
+function adm(){
+ const d=adminDay,ov=adminOv,S=st.settings||{},mode=S.app_mode||(S.maintenance?"maintenance":"open");
+ let h=`<div class="top"><div><h1>Керування</h1><small>Тільки для адмінів</small></div></div>`;
+ const modeName={open:"Застосунок працює",maintenance:"Технічні роботи",stopped:"Застосунок зупинено"}[mode]||"Статус невідомий";
+ h+=`<section class="admin-overview"><div><small>Панель адміністратора</small><h2>Керування класом</h2><p>Розклад, оголошення та налаштування застосунку в одному місці.</p></div><span class="admin-live ${mode!=="open"?mode:""}"><i></i>${modeName}</span></section><div class="admin-section-title">Огляд</div>`;
+ h+=activityBlock();
+ h+=`<details class="admin-fold"><summary>Доступність застосунку</summary><div class="admin-fold-body">`;
+ h+=`<label>Режим застосунку</label><div class="mode-choice">${[["open","Відкрито","Доступ є"],["maintenance","Техроботи","Заглушка й карта"],["stopped","Зупинка","Лише повідомлення"]].map(([value,title,sub])=>`<button type="button" class="${mode===value?"active":""}" data-app-mode="${value}">${title}<span>${sub}</span></button>`).join("")}</div><div class="sm" style="margin:0 2px 12px">Під час зупинки користувачам показується окремий екран. Адміністратори зберігають доступ і можуть відкрити застосунок знову.</div><label>Повідомлення для закритого режиму</label><textarea id="mmsg" rows="2" placeholder="Необов’язково">${esc(S.maintenance_message||"")}</textarea><button class="b2" id="msave" style="background:var(--card);margin-bottom:6px">Зберегти текст</button>`;
+ h+=`</div></details><details class="admin-fold"><summary>Оголошення у застосунку</summary><div class="admin-fold-body"><label for="ticker-text">Бігучий рядок зверху</label><textarea id="ticker-text" rows="2" maxlength="500" placeholder="Наприклад: завтра уроки починаються о 9:00">${esc(S.ticker_text||"")}</textarea><div class="sm" style="margin:0 2px 10px">Залиште поле порожнім, щоб прибрати оголошення. До 500 символів.</div><button class="go" id="ticker-save">Зберегти оголошення</button></div></details><details class="admin-fold"><summary>Розклад уроків</summary><div class="admin-fold-body">`;
+ h+=`<h2 style="margin-top:6px">Уроки</h2>${dateControl("ad",adminDate)}`;
+ if(!d)h+=`<div class="empty">Не вдалося завантажити день</div>`;
+ else{if(d.holiday)h+=`<div class="box sm">У цей день канікули: ${esc(d.holiday.title)}. Уроки не показуються.</div>`;
+  if(!d.holiday&&(d.school!==false||d.remote_period)){const singleRemote=(st.remote_periods||[]).find(x=>x.id===d.remote_period?.id&&x.from===adminDate&&x.to===adminDate);h+=d.remote_period?`<div class="box hl"><div><b>Увесь день дистанційно</b><span class="sm">${esc(d.remote_period.title)}</span></div>${singleRemote?`<button class="b2" data-rd="${singleRemote.id}">Повернути очний</button>`:""}</div>`:`<button class="go" id="remote-day" style="margin:0 0 10px">Перевести весь день на дистанційне</button>`}
+  h+=adminLessonRows(d.lessons,d.school)||(d.holiday?"":`<div class="box sm">У цей день уроків немає</div>`);
+  if(d.renumbered)h+=`<button class="b2" id="rnreset" style="margin:4px 6px 0 0;background:var(--card)">Скинути нумерацію дня</button>`;
+  h+=`<button class="b2" id="addl" style="margin-top:4px;background:var(--card)">+ Додатковий урок</button>`}
+ h+=`</div></details><details class="admin-fold"><summary>Календар та тип навчання</summary><div class="admin-fold-body"><h2>Активні зміни</h2>`+(!ov?`<div class="box sm">Не вдалося завантажити</div>`:ov.changes.length?ov.changes.map((c,i)=>`<div class="box hl"><div><b>${fd(c.date)}, ${c.number?c.number+". ":""}${esc(c.name)}</b><span class="sm">${esc(c.text)}</span></div><button class="b2" data-undo="${i}">Зняти</button></div>`).join(""):`<div class="box sm">Змін на найближчі 3 тижні немає</div>`);
+ h+=`<h2>Канікули</h2>`+(st.holidays.length?st.holidays.map(x=>`<div class="box hl"><div><b>${esc(x.title)}</b><span class="sm">${fd(x.from)} – ${fd(x.to)}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="b2" data-ra="${x.to}">Дист. тиждень після</button><button class="b2 rd" data-hd="${x.id}">Видалити</button></div></div>`).join(""):`<div class="box sm">Канікул не додано</div>`);
+ h+=`<div class="two"><div><label>Від</label>${dateControl("hf")}</div><div><label>До (включно)</label>${dateControl("ht")}</div></div><input id="hn" placeholder="Назва, наприклад: Осінні канікули"><button class="go" id="hadd">Додати канікули</button>`;
+ h+=`<h2>Дистанційне навчання</h2>`+((st.remote_periods||[]).length?st.remote_periods.map(x=>`<div class="box hl"><div><b>${esc(x.title)}</b><span class="sm">${fd(x.from)} – ${fd(x.to)}</span></div><button class="b2 rd" data-rd="${x.id}">Видалити</button></div>`).join(""):`<div class="box sm">Дистанційних періодів не додано</div>`);
+ h+=`<div class="two"><div><label>Від</label>${dateControl("rpf")}</div><div><label>До (включно)</label>${dateControl("rpt")}</div></div><input id="rpn" placeholder="Назва, наприклад: Дистанційний тиждень"><button class="go" id="rpadd">Додати дистанційний період</button>`;
+ h+=`<h2>Чергування тижнів</h2><div class="sm" style="margin-bottom:8px">Очні й дистанційні тижні чергуються. Зсув задає тип тижня з обраного понеділка, далі чергування йде від нього.</div>`+((st.week_shifts||[]).length?st.week_shifts.map(x=>`<div class="box hl"><div><b>З ${fd(x.from)}${x.from.slice(0,4)!==String(new Date().getFullYear())?"."+x.from.slice(0,4):""}</b><span class="sm">тиждень ${x.school?"очний":"дистанційний"}, далі чергуються</span></div><button class="b2 rd" data-wd="${x.id}">Видалити</button></div>`).join(""):`<div class="box sm">Зсувів немає, діє базове чергування</div>`);
+ h+=`<div class="two"><div><label>З понеділка</label>${dateControl("wsd")}</div><div><label>Цей тиждень</label>${appChoice("wst",[["0","Дистанційний"],["1","Очний"]],"0")}</div></div><button class="go" id="wsadd">Зсунути чергування</button>`;
+ h+=`</div></details><details class="admin-fold"><summary>Повідомлення класу</summary><div class="admin-fold-body"><h2>Написати в чат</h2><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${["Сьогодні уроки дистанційно.","Сьогодні уроки очно.","Увага: зміни в розкладі, дивіться застосунок."].map((t,i)=>`<button class="b2" style="background:var(--card)" data-tpl="${i}">${["Дистанційно","Очно","Зміни"][i]}</button>`).join("")}</div><textarea id="an" rows="3" placeholder="Текст повідомлення для класного чату"></textarea><button class="go" id="asend">Надіслати в чат</button></div></details>`;
+ h+=`${usersFold()}${broadcastFold()}<details class="admin-fold"><summary>Налаштування та система</summary><div class="admin-fold-body"><h2>Сповіщення</h2><label class="box hl" style="color:var(--tx);font-size:16px;margin:0 0 8px"><span><b>Сповіщення про тривоги в чат</b><span class="sm">${S.alerts_muted?"Вимкнено адміном":"Увімкнено"}</span></span><input type="checkbox" id="mute" ${S.alerts_muted?"":"checked"} style="width:22px;height:22px;margin:0"></label>`;
+h+=`<div class="box"><b>Посилання на дистанційні уроки</b><span class="sm">Додайте окрему адресу для кожного уроку. Вона з’явиться в картці онлайн-уроку.</span><div id="lesson-link-rows">${renderLessonLinkRows()}</div><button class="b2" id="linkadd" style="margin:8px 6px 0 0;background:var(--bg)">+ Додати урок</button><button class="b2" id="links-save" style="margin-top:8px;background:var(--bg)">Зберегти посилання</button></div>`;
+ h+=`<div class="box" style="margin-bottom:8px"><b>Кінець розкладу (випуск)</b><span class="sm">Після цієї дати уроків немає. Порожньо - без обмеження.</span><div style="margin:8px 0">${dateControl("send",S.schedule_end||"")}</div><button class="b2" id="sendsave" style="background:var(--bg)">Зберегти дату</button></div>`;
+  if(ov){
+   const g=ov.diag;
+   const fileRows=Object.entries(g.files||{}).map(([name,size])=>
+    `<div class="system-file"><span>${esc(name.replace(".json",""))}</span><span class="system-size">${size} B</span></div>`
+   ).join("")||'<div class="system-dim">no data files</div>';
+   h+=`<h2>Система</h2><div class="system-panel"><div class="system-head"><span class="system-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="system-title">system status</span><span class="system-online">ONLINE</span></div><div class="system-body"><div class="system-row"><span class="system-key">uptime</span><span class="system-value">${fm(g.uptime_min)||"менше хвилини"}</span></div><div class="system-row"><span class="system-key">region</span><span class="system-value">${esc(g.region)}</span></div><div class="system-row"><span class="system-key">admins</span><span class="system-value">${g.admins}</span></div><div class="system-row"><span class="system-key">app_button</span><span class="system-value">${g.main_app===true?"налаштовано":g.main_app===false?"немає: BotFather → Configure Mini App":"невідомо"}</span></div><div class="system-row"><span class="system-key">storage</span><span class="system-value">${g.persistent?"DATA_DIR · persistent":"temporary · resets on deploy"}</span></div><div class="system-files"><div class="system-files-title">DATA FILES</div>${fileRows}</div></div><div class="system-foot">BOT CORE · RUNTIME DIAGNOSTICS</div></div><button type="button" class="b2" id="backup-send" style="width:100%;margin-top:10px">🗄 Надіслати резервну копію мені в Telegram</button><div class="sm" style="margin:6px 2px 0">Копія також приходить щонеділі. Відновлення: надішліть zip боту з підписом /restore.</div>`;
+  }
+ h+=`</div></details>`;
+ const activeSeason=SEASONS[seasonalTheme()],seasonOptions=[["auto","Автоматично за календарем"],["none","Вимкнено"],["halloween","Геловін"],["new_year","Новий рік та Різдво"],["valentine","День закоханих"],["easter","Великдень"]];
+ h=h.replace('<h2>Сповіщення</h2>',`<h2>Святкове оформлення</h2><div class="box"><label>Тема для всіх користувачів</label>${appChoice("seasonal_theme",seasonOptions,S.seasonal_theme||"auto")}<span class="sm">Зараз: ${activeSeason?activeSeason.name:"звичайний дизайн"}. Автоматичний режим вмикає оформлення у святкові дати.</span></div><h2>Сповіщення</h2>`);
+ h=h.replace('<details class="admin-fold"><summary>Доступність застосунку</summary>','<section class="admin-group"><div class="admin-section-title">Застосунок</div><details class="admin-fold"><summary>Доступність застосунку</summary>');
+ h=h.replace('<details class="admin-fold"><summary>Розклад уроків</summary>','</section><section class="admin-group"><div class="admin-section-title">Навчальний процес</div><details class="admin-fold"><summary>Розклад уроків</summary>');
+ h=h.replace('<details class="admin-fold"><summary>Повідомлення класу</summary>','</section><section class="admin-group"><div class="admin-section-title">Зв’язок і налаштування</div><details class="admin-fold"><summary>Повідомлення класу</summary>');
+ h+='</section>';
+ return h}
+function render(){
+ if(window.__appFatalShown)return;window.__appRendered=true;
+ const season=seasonalTheme(),decorRoot=$("season-decor-root");if(season)document.documentElement.dataset.season=season;else delete document.documentElement.dataset.season;if(decorRoot.dataset.season!==(season||"none")){decorRoot.dataset.season=season||"none";decorRoot.innerHTML=seasonalDecor()}
+ const A=$("app"),openFolds=tab==="adm"?[...A.querySelectorAll(".admin-fold")].map(x=>x.open):[];
+ if(st&&st.maintenance){
+  const stopped=st.maintenance.mode==="stopped",kicker=stopped?"Застосунок зупинено":"Технічне оновлення",heading=stopped?"Доступ тимчасово закрито":"Скоро повернемось",fallback=stopped?"Роботу застосунку тимчасово зупинено адміністратором.":"Тимчасово оновлюємо застосунок. Будь ласка, спробуйте трохи пізніше.";
+  syncTicker(st.ticker_text);A.innerHTML=`<main class="maint-page ${stopped?"stopped":"maintenance"}"><div class="maint-status"><i></i>${stopped?"Застосунок зупинено":"Сервіс тимчасово на паузі"}</div><section class="maint-card"><div class="maint-art" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M28.7 8.8a12.2 12.2 0 0 0-15.1 15.1L7.2 30.3a5 5 0 0 0 7.1 7.1l6.4-6.4a12.2 12.2 0 0 0 15.1-15.1l-7.2 7.2-6.8-6.8 6.9-7.5Z" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m10.8 33.8 3.4 3.4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div><p class="maint-kicker">${kicker}</p><h1>${heading}</h1><p class="maint-copy">${esc(st.maintenance.message||fallback)}</p><div class="maint-divider"></div><button class="maint-retry" onclick="boot()"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 9a7 7 0 0 1 11.7-2L20 12M4 12l2.7 5a7 7 0 0 0 11.7-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${stopped?"Перевірити доступ":"Перевірити знову"}</button><p class="maint-hint">${stopped?"Доступ з’явиться після повторного відкриття застосунку адміністратором.":"Розклад також можна дізнатися в чаті командою /today"}</p></section>${stopped?"":airMap()}</main>`;$('tabs').innerHTML="";prepareTicker();return
+ } if(st&&st.err){A.innerHTML=`<div class="top"><h1>Розклад</h1></div><div class="empty">Не вдалося зв'язатися з ботом.<br><br>${API?"Перевірте, що бот працює і має публічну адресу (Railway: Settings, Networking, Generate Domain).":"Відкрийте застосунок командою /app у боті: адреса бота передається автоматично."}</div><button class="go" onclick="boot()">Спробувати знову</button>`;$("tabs").innerHTML="";return}
+ A.innerHTML=tab==="sch"?sch():tab==="al"?alr():tab==="pw"?pwView():tab==="profile"?profilePage():adm();
+ syncTicker(st.settings&&st.settings.ticker_text);
+if(tab!=="adm")A.insertAdjacentHTML("beforeend",reportErrorButton());
+ if(tab==="adm")A.querySelectorAll(".admin-fold").forEach((x,i)=>{if(i<openFolds.length)x.open=openFolds[i]});
+ const a=st.alert,T=[["sch","Розклад"],["al","Тривоги"],["pw","Світло"],["profile","Профіль"]];if(admin)T.push(["adm","Керування"]);
+ $("tabs").innerHTML=T.map(([k,n])=>`<button type="button" data-t="${k}" class="${k===tab?"on":""}" aria-current="${k===tab?"page":"false"}">${k==="al"&&a.active?`<i class="tab-alert${a.level==="yellow"?" yl":""}"></i>`:""}${tabIcon(k)}<span>${n}</span></button>`).join("");
+}
+function tabIcon(key){const paths={sch:'<rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16"/>',dut:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.5-3.1 2.3-4.7 5.5-4.7s5 1.6 5.5 4.7M16 5.2a3 3 0 0 1 0 5.6M17 14.5c2.2.5 3.4 2 3.7 4.5"/>',al:'<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/>',pw:'<path d="M13 2 5 13.5h6L10 22l8-11.5h-6L13 2Z"/>',profile:'<circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.5-3.4 3.1-5.4 7.5-5.4s7 2 7.5 5.4"/>',adm:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'};return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[key]||paths.sch}</svg>`}
+function renderTabTransition(){
+ const app=$("app");
+ app.classList.remove("tab-enter");
+ render();
+ if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ void app.offsetWidth;
+ app.classList.add("tab-enter");
+ app.addEventListener("animationend",e=>{if(e.animationName==="tabEnter")app.classList.remove("tab-enter")},{once:true});
+}
+$("tabs").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const nextTab=b.dataset.t,changed=nextTab!==tab;tab=nextTab;hap();await pingActivity();if(tab==="adm")await loadAdmin2();if(tab==="pw")await loadPower();if(tab==="al")loadAlertStats().then(()=>{if(tab==="al"&&!$("sheet").classList.contains("on"))render()});if(changed)renderTabTransition();else render();scrollTo(0,0)};
+document.addEventListener("toggle",e=>{if(e.target&&e.target.id==="alert-stats-block")statsOpen=e.target.open},true);
+const loadAdmin2=async()=>{await loadAdminDay();await loadActivity();await loadAdminUsers()};
+$("app").onclick=async e=>{const bar=e.target.closest("[data-bar]");if(bar){statsSel=bar.dataset.bar;hap();render();return}
+ const b=e.target.closest("button");if(!b)return;const D_=b.dataset;
+ if(D_.aview){alertView=D_.aview;hap();if(alertView==="stats"&&!alertStats)loadAlertStats().then(()=>{if(tab==="al"&&alertView==="stats")render()});render();return}
+ if(D_.afilter){histFilter=D_.afilter;histLimit=25;hap();render();return}
+ if(D_.more!==undefined){histLimit+=25;render();return}
+ if(D_.period){statsPeriod=+D_.period;statsSel=null;hap();render();return}
+ if(D_.pq){powerQueue=D_.pq;try{localStorage.setItem("power_queue",powerQueue)}catch(e){}hap();render();return}
+ if(D_.pday){powerDay=D_.pday;hap();render();return}
+ if(b.id==="pw-refresh"&&admin){if(actBusy)return;actBusy=true;b.disabled=true;
+  try{const r=await refreshPower();await loadPower();render();toast(r.first?"Графік отримано":r.changed?"Графік змінився, повідомлення надіслано в чат":"Змін на сайті немає")}
+  catch(x){await loadPower();render();const reason=x?.reason||power?.last_error;toast(reason?`Не вдалося оновити: ${reason}`:"Не вдалося оновити графік")}finally{actBusy=false;b.disabled=false}
+  return}
+ 
+ if(D_.alertId!==undefined&&admin){const entry=st.alert.history.find(x=>x.id===D_.alertId);if(entry)openAlertSheet(entry);return}
+
+ if(D_.clearMonth&&admin){if(actBusy)return;const m=D_.clearMonth,c=(st.alert.months||[]).find(x=>x.month===m),n=c?c.count:0;
+  if(!await askConfirm(`Видалити всі записи тривог за ${monthLabel(m)} (${n})? Це не можна скасувати.`))return;
+  let r={removed:0};return act(async()=>{r=await post("/api/admin/alert/clear",{month:m})},()=>r.kept_ongoing?`Видалено: ${r.removed}. Поточну тривогу залишено`:`Видалено записів: ${r.removed}`)}
+ if(b.id==="alert-add"&&admin){openAlertSheet(null);return}
+ if(b.id==="report-error"){
+  sheet(`<h3 style="margin:0 0 6px">Повідомити про помилку</h3><div class="sm" style="margin-bottom:10px">Опишіть, що відображається неправильно. Повідомлення побачать адміністратори.</div><textarea id="report-text" rows="4" maxlength="1000" placeholder="Наприклад: у розкладі на середу помилковий час уроку"></textarea><button class="go" id="report-send" data-action="send-report">Надіслати</button>`);
+  return
+ }
+ if(D_.appMode){const mode=D_.appMode,label={open:"Застосунок відкрито",maintenance:"Технічні роботи",stopped:"Застосунок зупинено"}[mode];return act(()=>post("/api/admin/settings",{key:"app_mode",value:mode}),label)}
+ if(D_.go){tab="al";hap();return render()}
+ if(D_.dateTarget){openDatePicker(D_.dateTarget);return}
+ if(D_.wv!==undefined)wv=D_.wv==="1";
+ if(D_.d||D_.wv!==undefined){if(D_.d)sel=D_.d;hap();return render()}
+ if(D_.w!==undefined){off=D_.w==="0"?0:off+ +D_.w;sel=null;hap();await load();return render()}
+ if(D_.n){const l=st.days[sel].lessons.find(x=>x.number==D_.n),k=sel+"|"+l.number,remoteUrl=!l.cancelled&&(st.days[sel].school===false||l.remote)?(st.settings?.remote_lesson_links||{})[l.name]:"";
+  sheet(`<h3 style="margin:0 0 2px;font-size:20px">${esc(l.name)}</h3><div class="sm" style="margin-bottom:12px">${DF[wd(U(sel))]}, ${fd(sel)}, ${l.number}-й урок</div>${remoteUrl?`<a class="go remote-link" href="${esc(remoteUrl)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Відкрити посилання на урок</a>`:""}<label>Нотатка до уроку</label><textarea id="ta" rows="4" placeholder="Нотатка до уроку або що взяти з собою">${esc(notes[k]||"")}</textarea><button class="go" id="sv">Зберегти</button>${notes[k]?'<button class="go" id="dl" style="background:var(--card);color:var(--tx)">Видалити</button>':""}`);
+  $("sv").onclick=()=>{const v=$("ta").value.trim();if(v)notes[k]=v;else delete notes[k];saveN();closeSheet();render()};
+  if($("dl"))$("dl").onclick=()=>{delete notes[k];saveN();closeSheet();render()};
+  return}
+ if(tab==="dut"&&D_.dutyEdit){
+  if(!admin)return;
+  const day=dutyData?.days?.find(x=>x.date===D_.dutyEdit);if(!day)return;
+  const names=dutyData.students_list||[];
+  sheet(`<h3 style="margin:0 0 8px">Чергові на ${fd(day.date)}</h3>${dutyPicker("one","Перший учень",names,day.students[0])}${dutyPicker("two","Другий учень",names,day.students[1])}<button class="go" id="duty-save">Зберегти пару</button><button class="go" id="duty-reset" style="background:var(--card);color:var(--tx)">Повернути за чергою</button>`);
+  syncDutyChoices();
+  $("duty-save").onclick=async()=>{const students=[$("duty-one").value,$("duty-two").value];if(students[0]===students[1])return toast("Оберіть двох різних учнів");try{await post("/api/admin/duty",{date:day.date,students});await loadDutySchedule();closeSheet();toast("Чергову пару змінено");render()}catch(x){toast("Помилка: "+(x===403?"немає прав":"спробуйте ще раз"))}};
+  $("duty-reset").onclick=async()=>{try{await post("/api/admin/duty",{date:day.date,reset:true});await loadDutySchedule();closeSheet();toast("Повернуто пару за чергою");render()}catch(x){toast("Помилка: "+(x===403?"немає прав":"спробуйте ще раз"))}};
+  return
+ }
+ if(tab!=="adm")return;
+ if(D_.al){curL=adminDay.lessons.find(x=>x.number==D_.al&&(x.subgroup||"")===(D_.agroup||""))||adminDay.lessons.find(x=>x.number==D_.al);const l=curL,nowT=new Date().toLocaleTimeString("en-GB",{timeZone:"Europe/Kyiv",hour:"2-digit",minute:"2-digit"}),sc='style="background:var(--card);color:var(--tx)"';
+  if(l.subgroup){const groups=adminDay.lessons.filter(item=>item.number===l.number&&item.subgroup);return sheet(`<h3 style="margin:0 0 2px;font-size:20px">${l.number}. ${esc(l.name)}</h3><div class="sm" style="margin-bottom:10px">${fd(adminDate)}, ${l.start}–${E(l)} · час спільний для двох груп</div><button class="go" ${sc} data-a="tm">Змінити час уроку</button>${groups.map(group=>`<div class="box" style="margin:0 0 9px"><b>${esc(group.subgroup_label||group.subgroup)}</b><span class="sm" style="display:block;margin:3px 0 8px">${group.cancelled?"Класрум":group.in_person?"Очне заняття":group.remote||adminDay.school===false?"Дистанційно":"Очне заняття"}</span><div class="two"><button class="b2" data-a="groupremote" data-group="${group.subgroup}" data-value="${group.remote||adminDay.school===false&&!group.in_person?"0":"1"}">${group.remote||adminDay.school===false&&!group.in_person?"Зробити очним":"Дистанційно"}</button><button class="b2 ${group.cancelled?"":"rd"}" data-a="groupcancel" data-group="${group.subgroup}" data-value="${group.cancelled?"0":"1"}">${group.cancelled?"Повернути урок":"Скасувати"}</button></div></div>`).join("")}`)}
+  return sheet(`<h3 style="margin:0 0 2px;font-size:20px">${l.number}. ${esc(l.name)}</h3><div class="sm" style="margin-bottom:10px">${fd(adminDate)}, ${l.start}–${E(l)}</div><button class="go" data-a="cx">${l.cancelled?"Повернути урок":"Скасувати урок"}</button><button class="go" ${sc} data-a="tm">Змінити час</button>${l.extra?"":`<button class="go" ${sc} data-a="rn">Змінити номер уроку</button>`}${l.early_end?`<button class="go" ${sc} data-a="enc">Скасувати дострокове завершення (${l.early_end})</button>`:`<div class="two" style="margin-top:8px">${timeControl("et",nowT)}<button class="go" ${sc} style="margin:0;background:var(--card);color:var(--tx)" data-a="en">Завершити о цій годині</button></div>`}${l.remote_capable?`<button class="go" ${sc} data-a="remote">${l.remote?"Зробити очним":"Зробити дистанційним"}</button>`:""}${l.extra?`<button class="go" ${sc} data-a="rm" style="background:var(--card);color:var(--rd)">Видалити додатковий урок</button>`:""}`)}
+ if(D_.undo){const c=adminOv.changes[+D_.undo];return act(()=>undo(c),"Зміну знято")}
+ if(D_.hd)return act(()=>post("/api/admin/holiday",{remove:D_.hd}),"Канікули видалено");
+ if(D_.tpl!==undefined){$("an").value=["Сьогодні уроки дистанційно.","Сьогодні уроки очно.","Увага: зміни в розкладі, дивіться застосунок."][+D_.tpl];return}
+ if(b.id==="addl"){sheet(`<h3 style="margin:0 0 12px">Додатковий урок на ${fd(adminDate)}</h3><div class="two"><div><label>Номер</label><input type="number" id="xn" min="0" max="12" value="0"></div><div><label>Назва</label><input id="xm"></div><div><label>Початок</label><input id="xs" value="08:00"></div><div><label>Кінець</label><input id="xe" value="08:45"></div></div><button class="go" id="ok">Додати</button>`);
+  $("ok").onclick=()=>{const v=[$("xn").value,$("xm").value,$("xs").value,$("xe").value];closeSheet();act(()=>post("/api/admin/lesson",{date:adminDate,number:+v[0],name:v[1],start:v[2],end:v[3]}),"Урок додано")};return}
+ if(b.id==="rnreset")return act(()=>post("/api/admin/renumber",{date:adminDate,reset:true}),"Нумерацію скинуто");
+ if(b.id==="linkadd"){document.querySelector("#lesson-link-rows").insertAdjacentHTML("beforeend",lessonLinkRow());return}
+ if(D_.linkRemove!==undefined){b.closest(".lesson-link-row").remove();return}
+ if(b.id==="links-save"){const links={};for(const row of document.querySelectorAll(".lesson-link-row")){const name=row.querySelector(".lesson-link-subject").value,url=row.querySelector(".lesson-link-url").value.trim();if(!name&&!url)continue;if(!name||!url)return toast("Оберіть урок і додайте посилання для кожного рядка");if(links[name])return toast("Для цього уроку посилання вже додано");try{const parsed=new URL(url);if(parsed.protocol!=="https:"||!parsed.hostname)throw 0}catch(e){return toast("Вкажіть дійсне посилання HTTPS")};links[name]=url}return act(()=>post("/api/admin/settings",{key:"remote_lesson_links",value:links}),"Посилання збережено")}
+ if(b.id==="sendsave")return act(()=>post("/api/admin/settings",{key:"schedule_end",value:$("send").value}),"Дату збережено");
+ if(b.id==="bc-test"||b.id==="bc-send"){
+  const text=($("bc-text").value||"").trim(),aud=$("bc-aud").value||"all",btn=$("bc-btn").checked,test=b.id==="bc-test";
+  if(!text)return toast("Введіть текст повідомлення");
+  const n=adminUsers?adminUsers.audience[aud]:0;
+  if(!test){if(!n)return toast("У цій аудиторії поки нікого немає");if(!await askConfirm(`Надіслати повідомлення ${n} користувачам у ЛС?\n\n«${text.slice(0,140)}${text.length>140?"…":""}»`))return}
+  if(actBusy)return;actBusy=true;b.disabled=true;
+  try{const r=await post("/api/admin/broadcast",{text,audience:aud,button:btn,test});
+   if(test)toast("Тест надіслано вам у ЛС");else{toast(`Розсилку запущено: ${r.total} отримувачів. Звіт прийде вам у ЛС`);$("bc-text").value="";await loadAdminUsers();render()}}
+  catch(x){toast(x===409?(test?"Натисніть Запустити у чаті з ботом, щоб він міг вам писати":"Попередня розсилка ще триває"):x===400?"Перевірте текст і аудиторію":"Не вдалося надіслати")}
+  finally{actBusy=false;b.disabled=false}
+  return}
+ if(b.id==="backup-send"){if(actBusy)return;let r={};return act(async()=>{r=await post("/api/admin/backup/send",{})},()=>`Копію надіслано в Telegram (файлів: ${r.files})`)}
+ if(b.id==="msave")return act(()=>post("/api/admin/settings",{key:"maintenance_message",value:$("mmsg").value}),"Текст збережено");
+ if(b.id==="ticker-save"){const text=$("ticker-text").value.trim();return act(()=>post("/api/admin/settings",{key:"ticker_text",value:text}),text?"Оголошення показується":"Бігучий рядок прибрано")}
+ if(D_.wd)return act(()=>post("/api/admin/week_shift",{remove:D_.wd}),"Зсув видалено");
+ if(b.id==="wsadd"){const f=$("wsd").value;if(!f)return toast("Вкажіть дату");return act(()=>post("/api/admin/week_shift",{from:f,school:$("wst").value==="1"}),"Чергування зсунуто")}
+ if(D_.rd)return act(()=>post("/api/admin/remote_period",{remove:D_.rd}),"Період видалено");
+ if(D_.ra){const e=U(D_.ra),k=(7-wd(e))%7||7,s0=new Date(e.getTime()+k*D),e0=new Date(s0.getTime()+6*D);return act(()=>post("/api/admin/remote_period",{from:iso(s0),to:iso(e0),title:"Дистанційний тиждень"}),"Додано: "+fd(iso(s0))+" – "+fd(iso(e0)))}
+ if(b.id==="rpadd"){const f=$("rpf").value,t=$("rpt").value;if(!f||!t)return toast("Вкажіть обидві дати");return act(()=>post("/api/admin/remote_period",{from:f,to:t,title:$("rpn").value}),"Період додано")}
+ if(b.id==="remote-day")return act(()=>post("/api/admin/remote_period",{from:adminDate,to:adminDate,title:"Дистанційний день"}),"Увесь день переведено на дистанційне")
+ if(b.id==="hadd"){const f=$("hf").value,t=$("ht").value;if(!f||!t)return toast("Вкажіть обидві дати");return act(()=>post("/api/admin/holiday",{from:f,to:t,title:$("hn").value}),"Канікули додано")}
+ if(b.id==="asend"){const v=$("an").value.trim();if(!v)return toast("Введіть текст");if(!await askConfirm("Надіслати в чат класу?"))return;return act(()=>post("/api/admin/announce",{text:v}),"Надіслано")}
+};
+$("panel").onclick=e=>{const b=e.target.closest("[data-a]");if(!b||!curL)return;const l=curL,n=l.number,date=adminDate,k=b.dataset.a,sc='style="background:var(--card);color:var(--tx)"';
+ if(k==="rn"){sheet(`<h3 style="margin:0 0 6px">${n}-й урок: змінити номер</h3><div class="sm" style="margin-bottom:10px">Час зміниться за дзвінками нового номера (0-й урок: 45 хв перед першим, час можна змінити вручну). Якщо номер зайнятий, уроки поміняються місцями.</div>${appChoice("rnn",[0,1,2,3,4,5,6,7,8].map(x=>[String(x),x===0?"0 (перед першим уроком)":String(x)]),String(n))}<button class="go" id="ok">Зберегти</button>`);
+  $("ok").onclick=()=>{const t=+$("rnn").value;closeSheet();if(t!==n)act(()=>post("/api/admin/renumber",{date,number:n,target:t}),"Номер змінено")};return}
+ if(k==="tm"){sheet(`<h3 style="margin:0 0 12px">${n}-й урок: змінити час</h3><div class="two"><div><label>Початок</label>${timeControl("s1",l.start)}</div><div><label>Кінець</label>${timeControl("e1",l.end)}</div></div><button class="go" id="ok">Зберегти</button><button class="go" ${sc} id="clr">Повернути за розкладом</button>`);
+  $("ok").onclick=()=>{const v=[$("s1").value,$("e1").value];closeSheet();act(()=>post("/api/admin/time",{date,number:n,start:v[0],end:v[1]}),"Час змінено")};
+  $("clr").onclick=()=>{closeSheet();act(()=>post("/api/admin/time",{date,number:n,clear:true}),"Час повернуто")};return}
+ const v=k==="en"?$("et").value:"";closeSheet();
+ if(k==="groupremote"||k==="groupcancel"){const subgroup=b.dataset.group,group=adminDay.lessons.find(item=>item.number===n&&item.subgroup===subgroup),value=b.dataset.value==="1";if(!group)return;const request=k==="groupremote"?post("/api/admin/remote",{date,number:n,subgroup,value}):post("/api/admin/cancel",{date,number:n,subgroup,cancel:value});return act(()=>request,k==="groupremote"?(value?"Групу переведено на дистанційне":"Для групи повернуто очний формат"):(value?"Урок групи позначено як Класрум":"Урок групи відновлено"))}
+ if(k==="cx")return act(()=>post("/api/admin/cancel",{date,number:n,subgroup:l.subgroup,cancel:!l.cancelled}),l.subgroup?(l.cancelled?"Класрум скасовано":"Позначено Класрум"):l.cancelled?"Урок повернуто":"Урок скасовано");
+ if(k==="en")return act(()=>post("/api/admin/endnow",{date,number:n,time:v}),"Урок завершено раніше");
+ if(k==="enc")return act(()=>post("/api/admin/endnow",{date,number:n,clear:true}),"Завершення скасовано");
+ if(k==="remote")return act(()=>post("/api/admin/remote",{date,number:n,value:!l.remote}),l.remote?"Урок позначено очним":"Урок позначено дистанційним");
+ if(k==="rm")return act(()=>post("/api/admin/lesson",{date,number:n,remove:true}),"Урок видалено")};
+$("app").onchange=async e=>{if(e.target.dataset&&e.target.dataset.sub){setSubscription();return}
+ if(e.target.id==="ad"&&e.target.value){adminDate=e.target.value;await loadAdminDay();render()}
+ if(e.target.id==="pw-notify")act(()=>post("/api/admin/settings",{key:"power_notify",value:e.target.checked}),e.target.checked?"Сповіщення про графік увімкнено":"Сповіщення про графік вимкнено");
+ if(e.target.id==="mute")act(()=>post("/api/admin/settings",{key:"alerts_muted",value:!e.target.checked}),e.target.checked?"Сповіщення увімкнено":"Сповіщення вимкнено")};
+async function boot(){if(!st)$("app").innerHTML='<div class="box sm" style="margin-top:24px">Завантажуємо застосунок…</div>';await load();if(!st.err)await loadAdmin();await pingActivity();render()}
+boot();
+let pollTimer=null,activityTimer=null;
+function startPolling(){stopPolling();
+pollTimer=setInterval(async()=>{if($("sheet").classList.contains("on")||tab==="adm")return;await load();if(tab==="pw")await loadPower();if(tab==="al")refreshAlertPage();else render()},15000);
+activityTimer=setInterval(async()=>{await pingActivity();if(tab!=="adm"||$("sheet").classList.contains("on"))return;await loadActivity();const section=$("activity-section");if(section){const wasOpen=section.open,holder=document.createElement("div");holder.innerHTML=activityBlock();const updated=holder.querySelector("#activity-section");if(updated){updated.open=wasOpen;section.replaceWith(updated)}}},15000);}
+function stopPolling(){clearInterval(pollTimer);clearInterval(activityTimer)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopPolling();else{boot();startPolling()}});
+startPolling();
+</script>
+
+</body>
+</html>
